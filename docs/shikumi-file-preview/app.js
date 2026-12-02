@@ -500,9 +500,10 @@
   /* ------------------------------------------------------------------------
      SPECIMENS 02–04: APP STORE SCREENSHOT GALLERIES & LIGHTBOX (IMAGE VIEWING ONLY)
   ------------------------------------------------------------------------ */
+  let openCustomLightbox = null;
+
   (function initAppGalleries() {
     const galleries = document.querySelectorAll('.shot-gallery[data-gallery]');
-    if (!galleries.length) return;
 
     const lightbox = document.getElementById('shotLightbox');
     const lightboxBackdrop = document.getElementById('lightboxBackdrop');
@@ -524,6 +525,7 @@
 
     const galleryControllers = new Map();
     let activeLightboxKey = null;
+    let activeCustomSession = null;
     let activeLightboxIndex = 0;
     let lightboxTriggerEl = null;
 
@@ -559,14 +561,16 @@
     }
 
     function renderLightbox() {
-      if (!lightbox || !activeLightboxKey) return;
-      const ctrl = galleryControllers.get(activeLightboxKey);
+      if (!lightbox) return;
+      const ctrl = activeCustomSession || (activeLightboxKey ? galleryControllers.get(activeLightboxKey) : null);
       if (!ctrl || !ctrl.shots.length) return;
 
       const total = ctrl.shots.length;
       const idx = ((activeLightboxIndex % total) + total) % total;
       activeLightboxIndex = idx;
       const shot = ctrl.shots[idx];
+
+      lightbox.classList.toggle('is-single', total <= 1);
 
       if (lightboxAppTitle) lightboxAppTitle.textContent = ctrl.appName;
       if (lightboxAppSub) lightboxAppSub.textContent = ctrl.appSub;
@@ -579,26 +583,31 @@
 
       if (lightboxThumbs) {
         lightboxThumbs.innerHTML = '';
-        ctrl.shots.forEach((item, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `lightbox__thumb${i === idx ? ' is-active' : ''}`;
-          btn.setAttribute('aria-label', `${ctrl.appName} スクリーンショット ${i + 1}枚目を表示`);
-          const img = document.createElement('img');
-          img.src = item.src;
-          img.alt = '';
-          btn.appendChild(img);
-          btn.addEventListener('click', () => {
-            sfx.tick();
-            activeLightboxIndex = i;
-            setGalleryIndex(activeLightboxKey, i, false);
-            renderLightbox();
+        if (total > 1) {
+          ctrl.shots.forEach((item, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `lightbox__thumb${i === idx ? ' is-active' : ''}`;
+            btn.setAttribute('aria-label', `${ctrl.appName} 画像 ${i + 1}枚目を表示`);
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = '';
+            img.loading = 'lazy';
+            btn.appendChild(img);
+            btn.addEventListener('click', () => {
+              sfx.tick();
+              activeLightboxIndex = i;
+              if (activeLightboxKey) setGalleryIndex(activeLightboxKey, i, false);
+              renderLightbox();
+            });
+            lightboxThumbs.appendChild(btn);
           });
-          lightboxThumbs.appendChild(btn);
-        });
+        }
       }
 
-      setGalleryIndex(activeLightboxKey, idx, false);
+      if (activeLightboxKey) {
+        setGalleryIndex(activeLightboxKey, idx, false);
+      }
     }
 
     function openLightbox(key, index, trigger) {
@@ -606,6 +615,7 @@
       const ctrl = galleryControllers.get(key);
       if (!ctrl) return;
 
+      activeCustomSession = null;
       activeLightboxKey = key;
       activeLightboxIndex = index;
       lightboxTriggerEl = trigger || null;
@@ -618,10 +628,30 @@
       if (lightboxClose) lightboxClose.focus();
     }
 
+    openCustomLightbox = function ({ title, sub, shots, startIndex = 0, trigger = null }) {
+      if (!lightbox || !Array.isArray(shots) || !shots.length) return;
+      activeLightboxKey = null;
+      activeCustomSession = {
+        appName: title || '',
+        appSub: sub || '',
+        shots,
+      };
+      activeLightboxIndex = startIndex;
+      lightboxTriggerEl = trigger;
+      renderLightbox();
+
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      sfx.click();
+      if (lightboxClose) lightboxClose.focus();
+    };
+
     function closeLightbox() {
       if (!lightbox || lightbox.hidden) return;
       lightbox.hidden = true;
+      lightbox.classList.remove('is-single');
       activeLightboxKey = null;
+      activeCustomSession = null;
       if (!drawer || !drawer.classList.contains('is-open')) {
         document.body.style.overflow = '';
       }
@@ -631,11 +661,35 @@
     }
 
     function stepLightbox(delta) {
-      if (!activeLightboxKey) return;
+      if (!activeLightboxKey && !activeCustomSession) return;
+      const ctrl = activeCustomSession || galleryControllers.get(activeLightboxKey);
+      if (!ctrl || ctrl.shots.length <= 1) return;
       sfx.tick();
       activeLightboxIndex += delta;
       renderLightbox();
     }
+
+    // Bind standalone image preview buttons (CheerCountStudio dev screen, Book 3–6 WIP posters)
+    document.querySelectorAll('[data-preview-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.getAttribute('data-preview-src');
+        if (!src || !openCustomLightbox) return;
+        const img = btn.querySelector('img');
+        openCustomLightbox({
+          title: btn.getAttribute('data-preview-title') || '',
+          sub: btn.getAttribute('data-preview-sub') || '',
+          shots: [
+            {
+              src,
+              alt: img ? img.getAttribute('alt') || '' : '',
+              caption: btn.getAttribute('data-preview-caption') || '',
+            },
+          ],
+          startIndex: 0,
+          trigger: btn,
+        });
+      });
+    });
 
     galleries.forEach((galleryEl) => {
       const key = galleryEl.getAttribute('data-gallery');
@@ -900,10 +954,11 @@
 
   const channelMeta = {
     all: { label: 'FREQ // ALL SIGNALS LOCKED', color: '#D8FF00', freq: 0.045, mode: 'composite' },
-    youtube: { label: 'CH.01 // 仕組み研究所 (VIDEO)', color: '#FF3B1D', freq: 0.075, mode: 'saw' },
+    youtube: { label: 'CH.01 // 仕組み研究所 (VIDEO 43)', color: '#FF3B1D', freq: 0.075, mode: 'saw' },
     zenn: { label: 'CH.02 // ZENN TECH & AI (#01–#04)', color: '#5EEAD4', freq: 0.06, mode: 'square' },
-    note: { label: 'CH.03 // NOTE PDM SERIAL', color: '#D8FF00', freq: 0.032, mode: 'sine' },
+    note: { label: 'CH.03 // NOTE PDM SERIAL (WALL 66)', color: '#D8FF00', freq: 0.032, mode: 'sine' },
     x: { label: 'CH.04 // X LIVE SIGNAL', color: '#F2F4F8', freq: 0.1, mode: 'pulse' },
+    music: { label: 'LAB // AI MUSIC (4 TRACKS + BGM 4 GENRES)', color: '#5EEAD4', freq: 0.05, mode: 'chord' },
   };
 
   const tunerTabs = document.querySelectorAll('.tuner-tab');
@@ -989,6 +1044,8 @@
           yNorm = Math.pow(Math.sin(v), 5);
         } else if (cfg.mode === 'sine') {
           yNorm = Math.sin(v) * 0.85;
+        } else if (cfg.mode === 'chord') {
+          yNorm = Math.sin(v) * 0.52 + Math.sin(v * 1.5) * 0.28 + Math.sin(v * 2) * 0.18;
         } else {
           yNorm = Math.sin(v) * 0.55 + Math.sin(v * 2.3) * 0.3;
         }
@@ -1060,6 +1117,552 @@
       markDecoded('lab', 'lab', labLinkMessages[ch] || 'ACT 04 の発信チャンネルを確認。');
     });
   });
+
+  /* ------------------------------------------------------------------------
+     EXPANSION B: YOUTUBE 43 THUMBNAIL GALLERY (5 PUBLISHED LINKS + 38 STOCK)
+  ------------------------------------------------------------------------ */
+  (function initYoutubeThumbGallery() {
+    const pubGrid = document.getElementById('ytPublishedGrid');
+    const stockGrid = document.getElementById('ytStockGrid');
+    const pubGroup = document.getElementById('ytPublishedGroup');
+    const stockGroup = document.getElementById('ytStockGroup');
+    if (!pubGrid || !stockGrid) return;
+
+    const YT_PUBLISHED = [
+      {
+        code: 'Ep1',
+        file: 'thumb_Ep1.jpg',
+        title: 'グリーンランドは、アフリカの14分の1だった',
+        url: 'https://youtube.com/shorts/DMuwMJ19rZ8',
+      },
+      {
+        code: 'Ep2',
+        file: 'thumb_Ep2.jpg',
+        title: '経理部を残業させる『数百円』の正体',
+        url: 'https://youtube.com/shorts/cb7t8U6vZAM',
+      },
+      {
+        code: 'Ep3',
+        file: 'thumb_Ep3.jpg',
+        title: 'ボトルキープは、なぜ客が得をするのか',
+        url: 'https://youtube.com/shorts/FZIFPHzZGms',
+      },
+      {
+        code: 'Ep4',
+        file: 'thumb_Ep4.jpg',
+        title: '単位を1つ間違えて、火星探査機が消えた',
+        url: 'https://youtube.com/shorts/h3DUF7yGizs',
+      },
+      {
+        code: 'A03',
+        file: 'thumb_A03.jpg',
+        title: '太陽の塔は大屋根を突き抜けていた',
+        url: 'https://youtube.com/shorts/MjpfgrGGrCE',
+      },
+    ];
+
+    const YT_STOCK = [
+      { code: 'C16', file: 'thumb_C16.jpg', status: 'upcoming', badge: '公開予定', note: '12/3 公開予定' },
+      { code: 'C30', file: 'thumb_C30.jpg', status: 'upcoming', badge: '公開予定', note: '12/5 公開予定' },
+      { code: 'DM', file: 'thumb_DM.jpg', status: 'upcoming', badge: '公開予定', note: '12/7 公開予定（ダークマター）' },
+      ...[
+        'A06', 'A21', 'A25', 'A27', 'A28', 'A30', 'A32', 'A33', 'A37', 'A38',
+        'A41', 'A42', 'A43', 'A44', 'A45',
+        'B09', 'B2a02', 'B2a03', 'B2a08', 'B2b07', 'B2c15', 'B3a03', 'B3c08', 'B3c09',
+        'C01', 'C02', 'C03', 'C05', 'C06', 'C07', 'C15', 'C19', 'C28', 'C29',
+        'GRAND01',
+      ].map((code) => ({
+        code,
+        file: `thumb_${code}.jpg`,
+        status: 'produced',
+        badge: '制作済み',
+        note: '制作済み（未公開）',
+      })),
+    ];
+
+    // Render 5 published Shorts (external links)
+    const pubFrag = document.createDocumentFragment();
+    YT_PUBLISHED.forEach((item) => {
+      const a = document.createElement('a');
+      a.className = 'yt-thumb-card yt-thumb-card--pub';
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', `公開済み動画「${item.title}」をYouTube Shortsで視聴`);
+
+      const topBar = document.createElement('span');
+      topBar.className = 'yt-thumb-top yt-thumb-top--pub';
+      topBar.innerHTML = `<span>公開済み</span><span aria-hidden="true">↗</span>`;
+
+      const media = document.createElement('span');
+      media.className = 'yt-thumb-card__media';
+      const img = document.createElement('img');
+      img.src = `assets/thumbs/${item.file}`;
+      img.alt = `仕組み研究所 公開済み動画サムネイル ${item.code}：${item.title}`;
+      img.width = 720;
+      img.height = 1280;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      media.append(img);
+
+      const body = document.createElement('span');
+      body.className = 'yt-thumb-card__body';
+      const codeRow = document.createElement('span');
+      codeRow.className = 'yt-thumb-card__code-row';
+      codeRow.textContent = `${item.code} // PUBLISHED`;
+      const title = document.createElement('span');
+      title.className = 'yt-thumb-card__title';
+      title.textContent = item.title;
+      const cta = document.createElement('span');
+      cta.className = 'yt-thumb-card__cta';
+      cta.textContent = 'YouTube Shorts ↗';
+      body.append(codeRow, title, cta);
+
+      a.append(topBar, media, body);
+      a.addEventListener('click', () => {
+        markDecoded('lab', 'lab', `仕組み研究所 公開済み動画「${item.title}」をYouTube Shortsで確認。`);
+      });
+      pubFrag.appendChild(a);
+    });
+    pubGrid.appendChild(pubFrag);
+
+    // Build Lightbox shot list for 38 stock thumbnails (image zoom only, NO external links)
+    const stockLightboxShots = YT_STOCK.map((item) => ({
+      src: `assets/thumbs/${item.file}`,
+      alt: `仕組み研究所 ${item.badge}サムネイル ${item.code}`,
+      caption: `${item.code} // ${item.note}（リンクなし・未公開）`,
+    }));
+
+    const stockFrag = document.createDocumentFragment();
+    YT_STOCK.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'yt-thumb-card yt-thumb-card--stock';
+      btn.setAttribute('aria-label', `仕組み研究所 ${item.code}（${item.note}）のサムネイルを拡大表示`);
+
+      const topBar = document.createElement('span');
+      topBar.className = `yt-thumb-top ${item.status === 'upcoming' ? 'yt-thumb-top--upcoming' : 'yt-thumb-top--produced'}`;
+      topBar.textContent = item.badge;
+
+      const media = document.createElement('span');
+      media.className = 'yt-thumb-card__media';
+      const img = document.createElement('img');
+      img.src = `assets/thumbs/${item.file}`;
+      img.alt = `仕組み研究所 ${item.badge}サムネイル ${item.code}`;
+      img.width = 720;
+      img.height = 1280;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      media.append(img);
+
+      const bar = document.createElement('span');
+      bar.className = 'yt-thumb-card__mini-bar';
+      const codeEl = document.createElement('span');
+      codeEl.textContent = item.code === 'DM' ? 'DM ダークマター' : item.code;
+      const zoomEl = document.createElement('span');
+      zoomEl.className = 'yt-thumb-card__zoom';
+      zoomEl.setAttribute('aria-hidden', 'true');
+      zoomEl.textContent = '⤢';
+      bar.append(codeEl, zoomEl);
+
+      btn.append(topBar, media, bar);
+      btn.addEventListener('click', () => {
+        if (openCustomLightbox) {
+          openCustomLightbox({
+            title: 'YouTube「仕組み研究所」公開予定・制作済みアーカイブ',
+            sub: '公開前ストック38本（リンクなし・サムネイル閲覧のみ）',
+            shots: stockLightboxShots,
+            startIndex: idx,
+            trigger: btn,
+          });
+        }
+        markDecoded('lab', 'lab', `仕組み研究所 ストックサムネイル [${item.code}]（${item.badge}）を拡大確認。`);
+      });
+      stockFrag.appendChild(btn);
+    });
+    stockGrid.appendChild(stockFrag);
+
+    // Filter controls (all / published / stock)
+    const filterBtns = document.querySelectorAll('[data-yt-filter]');
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-yt-filter') || 'all';
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        if (pubGroup) pubGroup.hidden = mode === 'stock';
+        if (stockGroup) stockGroup.hidden = mode === 'published';
+        sfx.click();
+        markDecoded('lab', 'lab', `仕組み研究所サムネイル・ギャラリーを [${btn.textContent}] で絞り込んだ。`);
+      });
+    });
+  })();
+
+  /* ------------------------------------------------------------------------
+     EXPANSION A: NOTE 66 EYECATCH ART WALL
+  ------------------------------------------------------------------------ */
+  (function initNoteArtWall() {
+    const grid = document.getElementById('noteWallGrid');
+    const previewEl = document.getElementById('noteWallPreview');
+    const indexEl = document.getElementById('noteWallIndex');
+    if (!grid) return;
+
+    const NOTE_WALL_DATA = [
+      { file: 'eye-00.jpg', title: 'AIが書く小説は圧倒的に面白い', url: 'https://note.com/nariyuki_pdm/n/n9a9e3ff927fd' },
+      { file: 'eye-01.jpg', title: 'ステークホルダーは、異世界にも家庭にもいる ― ナリユキPdMの書籍2冊、読み分けガイド', url: 'https://note.com/nariyuki_pdm/n/n433c75a4693d' },
+      { file: 'eye-02.jpg', title: '【Day 9】 完璧な城を築く前に、石垣で客を呼べ。「最速検証（MVP）」と「仮説検証ログ」でハリボテの真実を暴き出す - 【手法・ドキュメント編】PdMの「手と道具」 vol.6', url: 'https://note.com/nariyuki_pdm/n/n61bbdd366df8' },
+      { file: 'eye-03.jpg', title: '「あと何分？」の応酬を終わらせる時計を作りました ― 子供にご飯を食べさせるための時計', url: 'https://note.com/nariyuki_pdm/n/n4fc73e41a92d' },
+      { file: 'eye-04.jpg', title: 'サンクスギビングが需要を作り、ブラックフライデーが回収する ― 米国の2日間をPdM目線で分解する｜ナリユキPdM', url: 'https://note.com/nariyuki_pdm/n/n357afcb198e4' },
+      { file: 'eye-05.jpg', title: '【番外編】エンジニアが「1行目」でそっと閉じるPRD（要求仕様書）ワースト3｜ナリユキPdM', url: 'https://note.com/nariyuki_pdm/n/n590d0fe69097' },
+      { file: 'eye-06.jpg', title: '「全部持って帰る！」を止めるアプリを作りました ― どんぐりカウンター', url: 'https://note.com/nariyuki_pdm/n/nce301ac9335b' },
+      { file: 'eye-07.jpg', title: '【Day 8】 その「もう少し頑張れば」がプロダクトを殺す。サンクコストを断ち切るピボット（撤退）の判断基準 - 【思想・スキル編】PdMの「脳と心」 vol.3', url: 'https://note.com/nariyuki_pdm/n/n1eb017824157' },
+      { file: 'eye-08.jpg', title: 'Day 8の前に ― 連載を8ヶ月止めた理由と、再開する理由', url: 'https://note.com/nariyuki_pdm/n/n2bf56f4ca09d' },
+      { file: 'eye-09.jpg', title: '秘書はコードを書きません ― 実装を3つのAIに振り分け、App Storeに2本出し、3本目を提出した話', url: 'https://note.com/nariyuki_pdm/n/nef1903bf407f' },
+      { file: 'eye-10.jpg', title: 'AIは世の中を抽象化する ― 詳細を知らなくても回る世界で、承認するだけのマシーンは判断の夢を見るか', url: 'https://note.com/nariyuki_pdm/n/n458ff7742849' },
+      { file: 'eye-11.jpg', title: 'ハロウィンという名の『仮装UX』――祭りの仕様書を分解してみた', url: 'https://note.com/nariyuki_pdm/n/n20ab84d14e19' },
+      { file: 'eye-12.jpg', title: 'AI秘書が、図書館の絵本10冊を一括予約した話 ― 渡されたのは、おすすめページの画像1枚だけ', url: 'https://note.com/nariyuki_pdm/n/n829a1f2736e6' },
+      { file: 'eye-13.jpg', title: '年末調整をAI秘書（Muse）で即終わらせた話 ― 住宅ローン控除の計算は、証明書の写真だけで', url: 'https://note.com/nariyuki_pdm/n/n5c63365e449b' },
+      { file: 'eye-14.jpg', title: '小説の秘書が、現実の秘書になりました ― 『ヴィノ』の思考をMuseで実現した、ナリユキPdMの使い方実録', url: 'https://note.com/nariyuki_pdm/n/n953ee3456dbc' },
+      { file: 'eye-15.jpg', title: '【PdMの眼】夏休み明けの公園で知った、ラジオ体操という「完成されたプロダクト」の設計図', url: 'https://note.com/nariyuki_pdm/n/n3941eae432bb' },
+      { file: 'eye-16.jpg', title: '【再始動】新Xアカウント開設と、現在進行中の「新作書籍3冊」プロジェクトについて', url: 'https://note.com/nariyuki_pdm/n/n2af88bbba6e5' },
+      { file: 'eye-17.jpg', title: '【休日特別編】休日にビジネス書を読むPdMが、月曜日に全く使い物にならない理由', url: 'https://note.com/nariyuki_pdm/n/ne81b5adc9336' },
+      { file: 'eye-18.jpg', title: '居酒屋のワンオペ崩壊に見る。プロダクトのボトルネック特定と解消プロセス', url: 'https://note.com/nariyuki_pdm/n/n422ec1d7cadd' },
+      { file: 'eye-19.jpg', title: '夏季バケーション期のチーム分散。進捗遅延を防ぐアシンクロナス（非同期）開発インフラ', url: 'https://note.com/nariyuki_pdm/n/n8586aa14ddbd' },
+      { file: 'eye-20.jpg', title: '仕事は優秀なのに育児で絶望するあなたへ。プロダクトマネジメント（PdM）でハックする最強の「家族アジャイル開発論」', url: 'https://note.com/nariyuki_pdm/n/ned3a18ec342c' },
+      { file: 'eye-21.jpg', title: '3年後、PdMは絶滅危惧種になる？ AI時代に生き残るための『人間だけの特権』とは', url: 'https://note.com/nariyuki_pdm/n/nddaf6789ccc1' },
+      { file: 'eye-22.jpg', title: '疲労を強制リセットせよ。燃え尽きを防ぐメンタルリファクタリング', url: 'https://note.com/nariyuki_pdm/n/n75381cf61d00' },
+      { file: 'eye-23.jpg', title: '丸投げ質問という名のシステムバグを防ぐ、As-Is/To-Beを整理した「仕様書型質問術」', url: 'https://note.com/nariyuki_pdm/n/n11da691ced44' },
+      { file: 'eye-24.jpg', title: '【休日特別編】サトウ様のデスクにある「謎の黒い塊」。生産性を極限まで高める物理ハック3選', url: 'https://note.com/nariyuki_pdm/n/n9bcc6c042c75' },
+      { file: 'eye-25.jpg', title: '沈黙の3ヶ月と突然の凍結：トラブルを並行処理する戦術と、新たな戦術書の執筆について', url: 'https://note.com/nariyuki_pdm/n/nb314167aa252' },
+      { file: 'eye-26.jpg', title: '【仕様書】PdM視点でハックする「梅雨」というシステム制約', url: 'https://note.com/nariyuki_pdm/n/n5fcbe4efb180' },
+      { file: 'eye-27.jpg', title: '【番外編】ユーザーの「欲しい機能」を信じて自爆する新人PdMの特徴3選', url: 'https://note.com/nariyuki_pdm/n/n001bda1f35db' },
+      { file: 'eye-28.jpg', title: '【休日特別編】織田信長は「稀代のシニアPdM」だった？ 歴史をプロダクト思考で因数分解する病', url: 'https://note.com/nariyuki_pdm/n/nb496030e02c6' },
+      { file: 'eye-29.jpg', title: '「仕様変更」という名の暴力に終止符を。思いつき上司の喉元に突きつける、3枚の『論理的結界』カード', url: 'https://note.com/nariyuki_pdm/n/n470d6179577d' },
+      { file: 'eye-30.jpg', title: '【祝・重版御礼？】「魔王軍のスパイですが〜」が選ばれ続ける理由と、今この本を手に取るべき「4つの生存者たち」へ', url: 'https://note.com/nariyuki_pdm/n/ne4ecb0c11396' },
+      { file: 'eye-31.jpg', title: '第1話：その買い物、MVP（実用最小限）ですか？', url: 'https://note.com/nariyuki_pdm/n/n5de63fc2900c' },
+      { file: 'eye-32.jpg', title: 'はじめに 〜 仕様書のない炎上プロジェクトへようこそ 〜', url: 'https://note.com/nariyuki_pdm/n/nd7561dbb8394' },
+      { file: 'eye-33.jpg', title: '【休日特別編】PdMスキルで「婚活市場」をハックせよ。量産型プロフィールが誰にも刺さらない理由', url: 'https://note.com/nariyuki_pdm/n/na18992598044' },
+      { file: 'eye-34.jpg', title: '競合アプリを「丸裸」にする。UIの裏側にある『開発者の苦悩』まで透視する、リバースエンジニアリングの極意', url: 'https://note.com/nariyuki_pdm/n/naada930f740b' },
+      { file: 'eye-35.jpg', title: '【番外編】「とりあえず1時間の定例で！」と会議をセットするPdMが重罪である3つの理由', url: 'https://note.com/nariyuki_pdm/n/n3b11ae7fdc61' },
+      { file: 'eye-36.jpg', title: '【休日特別編】「何でも屋」のPdMが、ある日突然燃え尽きる残酷な理由', url: 'https://note.com/nariyuki_pdm/n/n6d5c33b16e04' },
+      { file: 'eye-37.jpg', title: '【番外編】ホワイトデーという名の「技術的負債の返済日」と、日本式プロトコルの終焉', url: 'https://note.com/nariyuki_pdm/n/nf388271eb98e' },
+      { file: 'eye-38.jpg', title: '残業を「AIへの丸投げ」で消滅させる。サトウ様が愛用する『秘書化プロンプト』全文公開', url: 'https://note.com/nariyuki_pdm/n/ne25991b225fd' },
+      { file: 'eye-39.jpg', title: '【Day 7】 「いつできる？」の重圧で胃が痛いあなたへ。その計画表（ファンタジー）を捨て、未来を「合意」するロードマップ防衛戦 - 【手法・ドキュメント編】PdMの「手と道具」 vol.5', url: 'https://note.com/nariyuki_pdm/n/nb8073ce88282' },
+      { file: 'eye-40.jpg', title: 'AIに仕事を奪われるPdM、AIを「下働き」にするPdM。生成AI時代に『Vibe PMing』が最強の武器となる理由', url: 'https://note.com/nariyuki_pdm/n/n51acec032fd5' },
+      { file: 'eye-41.jpg', title: 'Vibe Coding時代だからこそ読むべき「聖典」10冊。計算機より古い知恵が、今最も危険な武器になる', url: 'https://note.com/nariyuki_pdm/n/nbe535daebeab' },
+      { file: 'eye-42.jpg', title: '【新潮流】Data-Drivenから「Vibe-Driven」へ。データ至上主義の限界と、直感という名の超高速論理', url: 'https://note.com/nariyuki_pdm/n/nf83f868e094b' },
+      { file: 'eye-43.jpg', title: '「もう辞めたい」と思った夜に。魔王軍スパイが教える、メンタルが壊れる前の「緊急退避マニュアル」', url: 'https://note.com/nariyuki_pdm/n/n9d1d903c5c0e' },
+      { file: 'eye-44.jpg', title: '【悪用厳禁】会議で「こいつできる…」と錯覚させる魔法の言葉。『解像度』『アグリー』の正しい（邪悪な）使い方', url: 'https://note.com/nariyuki_pdm/n/ncb6a1422ecd6' },
+      { file: 'eye-45.jpg', title: '【番外編】「その『全員』って、誰のことですか？」週末のPdMお悩み相談室 by ヴィノ', url: 'https://note.com/nariyuki_pdm/n/nf7b52f6548e4' },
+      { file: 'eye-46.jpg', title: '「声の大きい人」の意見で決めていませんか？ 転生PdMが「A/Bテスト」で終わらない水掛け論をハックする', url: 'https://note.com/nariyuki_pdm/n/na6805938ef74' },
+      { file: 'eye-47.jpg', title: '口下手なPdMへ。言葉を使わず「沈黙」と「視線」だけで会議を支配する、魔王軍の『圧力』テクニック', url: 'https://note.com/nariyuki_pdm/n/na0ffdd928231' },
+      { file: 'eye-48.jpg', title: '【Kindle Unlimitedで急上昇】異世界ファンタジーの皮を被った、血の通った「プロダクト開発」の記録', url: 'https://note.com/nariyuki_pdm/n/na71c4f285ba4' },
+      { file: 'eye-49.jpg', title: '今週末、Netflixで『マネーボール』を見なさい。主人公の行動に学ぶ、泥臭すぎるリーダーシップ論', url: 'https://note.com/nariyuki_pdm/n/n144029949bbc' },
+      { file: 'eye-50.jpg', title: '【Day 6】 その勝利は「再現」できるか。指標の因数分解：KGI・KSF・Action Planで「運」を「必然」にエンジニアリングする - 【手法・ドキュメント編】PdMの「手と道具」', url: 'https://note.com/nariyuki_pdm/n/ndc7c4b0cb74c' },
+      { file: 'eye-51.jpg', title: 'プロダクトマネージャーという名の「高単価なタイピスト」たちへ。AI時代に生き残るための残酷な最適化', url: 'https://note.com/nariyuki_pdm/n/nae470e721855' },
+      { file: 'eye-52.jpg', title: '月曜の朝、Slackを開くのが怖いあなたへ。「先制攻撃」で１週間を支配するタスク管理術', url: 'https://note.com/nariyuki_pdm/n/nfc38ab1914f0' },
+      { file: 'eye-53.jpg', title: '【番外編】バレンタインという名の「レガシーシステム」と、日本式ローカライズの奇妙な成功', url: 'https://note.com/nariyuki_pdm/n/nfca40d6d4a41' },
+      { file: 'eye-54.jpg', title: 'エンジニアが「舌打ち」するPdMの口癖ワースト3（※あなたは言ってませんか？）', url: 'https://note.com/nariyuki_pdm/n/n40e03aa35bd5' },
+      { file: 'eye-55.jpg', title: '【Day 5】 点（機能）ではなく線（体験）を支配せよ。ユーザージャーニーマップとストーリーマッピング - 【手法・ドキュメント編】PdMの「手と道具」 vol.3', url: 'https://note.com/nariyuki_pdm/n/n4e089bff71cc' },
+      { file: 'eye-56.jpg', title: '【Day 4】現場の「汗の匂い」に答えを求める。インサイト発見力 - 【思想編】PdMの「脳と心」 vol. 2', url: 'https://note.com/nariyuki_pdm/n/n4e6cb96e334a' },
+      { file: 'eye-57.jpg', title: '【Day 3】 ターゲットと価値：ペルソナ分析とVPC - 【手法・ドキュメント編】PdMの「手と道具」 vol. 2', url: 'https://note.com/nariyuki_pdm/n/na92463479bdb' },
+      { file: 'eye-58.jpg', title: 'デスクで唸るな、街へ出ろ。サトウ様が休日のスタバで実行している『狂気の人間観察』ルーティン', url: 'https://note.com/nariyuki_pdm/n/n7f4b731ed469' },
+      { file: 'eye-59.jpg', title: '【番外編】「その機能、誰が使うんですか？」週末のPdMお悩み相談室 by ヴィノ', url: 'https://note.com/nariyuki_pdm/n/n5d52e07f1e74' },
+      { file: 'eye-60.jpg', title: '【Day 2】 解決策（聖剣）ではなく課題（穴）を書く。PRD（要求仕様書）の書き方 - 【手法・ドキュメント編】PdMの「手と道具」 vol.1', url: 'https://note.com/nariyuki_pdm/n/n19d519bce40c' },
+      { file: 'eye-61.jpg', title: '【Day 1】 勇者を捨て「設計者」になる。北極星（Why）の固定 - 【思想・スキル編】PdMの「脳と心」 vol.1', url: 'https://note.com/nariyuki_pdm/n/n27223ab46128' },
+      { file: 'eye-62.jpg', title: '「完璧な製品」を作ると、会社は死ぬ。転生PdMが戦場に配った「すぐに壊れる槍」の秘密', url: 'https://note.com/nariyuki_pdm/n/n26f4091de29b' },
+      { file: 'eye-63.jpg', title: '【Day 0】設計者の異世界サバイバル。カオスを秩序に変える「プロダクト思考」への招待状', url: 'https://note.com/nariyuki_pdm/n/nb8bb2cf3bcec' },
+      { file: 'eye-64.jpg', title: '「稼働率99%」の嘘を見抜け。会議室のプロダクトマネージャーが気づけない「現場の真実（一次情報）」の拾い方', url: 'https://note.com/nariyuki_pdm/n/n9d4e3eb30b39' },
+      { file: 'eye-65.jpg', title: '「顧客の言う通り」に作ると、プロダクトは死ぬ。転生PdMが教える「要求（Want）」と「欲求（Need）」の解毒術', url: 'https://note.com/nariyuki_pdm/n/ndc8a60cf104a' },
+    ];
+
+    function renderNoteWall(items) {
+      grid.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      const total = items.length;
+
+      items.forEach((item, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const cleanTitle = (item.title || '').trim();
+        const a = document.createElement('a');
+        a.className = 'note-tile';
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.title = cleanTitle;
+        a.setAttribute('aria-label', `note記事 #${num}：${cleanTitle}`);
+
+        const imgWrap = document.createElement('span');
+        imgWrap.className = 'note-tile__img-wrap';
+        const img = document.createElement('img');
+        img.src = `assets/note-wall/${item.file}`;
+        img.alt = cleanTitle;
+        img.width = 480;
+        img.height = 251;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        imgWrap.appendChild(img);
+
+        const cap = document.createElement('span');
+        cap.className = 'note-tile__cap';
+        const meta = document.createElement('span');
+        meta.className = 'note-tile__meta';
+        meta.innerHTML = `<span>#${num}</span><span>NOTE ↗</span>`;
+        const titleEl = document.createElement('span');
+        titleEl.className = 'note-tile__title';
+        titleEl.textContent = cleanTitle;
+        cap.append(meta, titleEl);
+
+        a.append(imgWrap, cap);
+
+        const updatePreview = () => {
+          if (indexEl) indexEl.textContent = `#${num} / ${total}`;
+          if (previewEl) previewEl.textContent = cleanTitle;
+        };
+        a.addEventListener('mouseenter', updatePreview);
+        a.addEventListener('focus', updatePreview);
+        a.addEventListener('click', () => {
+          markDecoded('lab', 'lab', `note アイキャッチ作品壁 #${num} の記事を開いた。`);
+        });
+
+        frag.appendChild(a);
+      });
+
+      grid.appendChild(frag);
+    }
+
+    // Immediate zero-CLS render (works over file:// and http:// alike)
+    renderNoteWall(NOTE_WALL_DATA);
+
+    // Optionally sync with assets/note-wall/index.json on HTTP(S) if modified
+    if (window.location.protocol !== 'file:' && typeof window.fetch === 'function') {
+      fetch('assets/note-wall/index.json')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((list) => {
+          if (!Array.isArray(list) || !list.length) return;
+          const same =
+            list.length === NOTE_WALL_DATA.length &&
+            list.every((entry, i) => entry.file === NOTE_WALL_DATA[i].file && entry.url === NOTE_WALL_DATA[i].url);
+          if (!same) {
+            renderNoteWall(list.map((d) => ({ file: d.file, title: (d.title || '').trim(), url: d.url })));
+          }
+        })
+        .catch(() => {});
+    }
+
+    // Mosaic / Titled Card view switch
+    const viewBtns = document.querySelectorAll('[data-note-view]');
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-note-view') || 'mosaic';
+        const isTitled = mode === 'titled';
+        grid.classList.toggle('is-titled', isTitled);
+        viewBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        sfx.click();
+        markDecoded(
+          'lab',
+          'lab',
+          isTitled
+            ? 'note 66点の作品壁をタイトル付きカード表示へ切替。気になるテーマからすぐ飛べるぞ。'
+            : 'note 66点のアイキャッチをアート壁モードで一望表示。物量と熱量がひと目で伝わるな。'
+        );
+      });
+    });
+  })();
+
+  /* ------------------------------------------------------------------------
+     EXPANSION C: AI MUSIC 4-TRACK PLAYER (NO AUTOPLAY, MAX 1 PLAYING)
+  ------------------------------------------------------------------------ */
+  (function initMusicPlayer() {
+    const trackEls = Array.from(document.querySelectorAll('.music-track'));
+    if (!trackEls.length) return;
+
+    const consoleEl = document.getElementById('musicConsole');
+    const nowStateEl = document.getElementById('musicNowState');
+    const nowTitleEl = document.getElementById('musicNowTitle');
+    const nowTimeEl = document.getElementById('musicNowTime');
+    const stopBtn = document.getElementById('musicStopBtn');
+
+    let activeEntry = null;
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    const entries = trackEls.map((el, idx) => {
+      const audio = el.querySelector('audio');
+      const playBtn = el.querySelector('.music-play-btn');
+      const playIcon = el.querySelector('.music-play-btn__icon');
+      const statusEl = el.querySelector('.music-track__status');
+      const seek = el.querySelector('.music-seek');
+      const curEl = el.querySelector('.music-time-cur');
+      const durEl = el.querySelector('.music-time-dur');
+      const title = el.getAttribute('data-track-title') || `Track ${idx + 1}`;
+      const num = String(idx + 1).padStart(2, '0');
+
+      if (audio) {
+        audio.autoplay = false;
+      }
+
+      return { el, audio, playBtn, playIcon, statusEl, seek, curEl, durEl, title, num };
+    });
+
+    function syncProgress(entry) {
+      if (!entry.audio) return;
+      const dur = Number.isFinite(entry.audio.duration) && entry.audio.duration > 0 ? entry.audio.duration : 60;
+      const cur = Number.isFinite(entry.audio.currentTime) ? entry.audio.currentTime : 0;
+      const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+      if (entry.seek) {
+        entry.seek.value = pct.toFixed(1);
+        entry.seek.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+      }
+      if (entry.curEl) entry.curEl.textContent = formatTime(cur);
+      if (entry.durEl) entry.durEl.textContent = formatTime(dur);
+      if (activeEntry === entry && nowTimeEl) {
+        nowTimeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+    }
+
+    function setTrackIdleUI(entry, label = 'READY') {
+      entry.el.classList.remove('is-playing');
+      if (entry.playBtn) {
+        entry.playBtn.setAttribute('aria-pressed', 'false');
+        entry.playBtn.setAttribute('aria-label', `${entry.title} を再生`);
+      }
+      if (entry.playIcon) entry.playIcon.textContent = '▶';
+      if (entry.statusEl) entry.statusEl.textContent = label;
+    }
+
+    function setConsoleIdle() {
+      if (consoleEl) consoleEl.classList.remove('is-playing');
+      if (nowStateEl) nowStateEl.textContent = 'STANDBY';
+      if (nowTitleEl) nowTitleEl.textContent = '再生するトラックを選択（自動再生なし）';
+      if (nowTimeEl) nowTimeEl.textContent = '00:00 / 01:00';
+      if (stopBtn) stopBtn.disabled = true;
+    }
+
+    function pauseAllExcept(keepEntry) {
+      entries.forEach((other) => {
+        if (other !== keepEntry && other.audio && !other.audio.paused) {
+          other.audio.pause();
+          setTrackIdleUI(other, other.audio.currentTime > 0 ? 'PAUSED' : 'READY');
+        }
+      });
+    }
+
+    entries.forEach((entry) => {
+      if (!entry.audio) return;
+
+      entry.audio.addEventListener('loadedmetadata', () => {
+        syncProgress(entry);
+      });
+
+      entry.audio.addEventListener('timeupdate', () => {
+        syncProgress(entry);
+      });
+
+      entry.audio.addEventListener('play', () => {
+        // Guarantee single simultaneous playback even if triggered natively
+        pauseAllExcept(entry);
+        activeEntry = entry;
+        entry.el.classList.add('is-playing');
+        if (entry.playBtn) {
+          entry.playBtn.setAttribute('aria-pressed', 'true');
+          entry.playBtn.setAttribute('aria-label', `${entry.title} を一時停止`);
+        }
+        if (entry.playIcon) entry.playIcon.textContent = '❚❚';
+        if (entry.statusEl) entry.statusEl.textContent = 'PLAYING';
+        if (consoleEl) consoleEl.classList.add('is-playing');
+        if (nowStateEl) nowStateEl.textContent = `PLAYING // TRK ${entry.num}`;
+        if (nowTitleEl) nowTitleEl.textContent = entry.title;
+        if (stopBtn) stopBtn.disabled = false;
+        syncProgress(entry);
+      });
+
+      entry.audio.addEventListener('pause', () => {
+        const isAtEnd = entry.audio.ended || (entry.audio.duration > 0 && entry.audio.currentTime >= entry.audio.duration - 0.05);
+        if (!isAtEnd) {
+          setTrackIdleUI(entry, entry.audio.currentTime > 0 ? 'PAUSED' : 'READY');
+          if (activeEntry === entry) {
+            if (consoleEl) consoleEl.classList.remove('is-playing');
+            if (nowStateEl) nowStateEl.textContent = `PAUSED // TRK ${entry.num}`;
+          }
+        }
+      });
+
+      entry.audio.addEventListener('ended', () => {
+        entry.audio.currentTime = 0;
+        setTrackIdleUI(entry, 'READY');
+        syncProgress(entry);
+        if (activeEntry === entry) {
+          activeEntry = null;
+          setConsoleIdle();
+        }
+      });
+
+      entry.audio.addEventListener('error', () => {
+        setTrackIdleUI(entry, 'ERROR');
+        if (activeEntry === entry) {
+          activeEntry = null;
+          if (consoleEl) consoleEl.classList.remove('is-playing');
+          if (nowStateEl) nowStateEl.textContent = 'LOAD ERROR';
+        }
+      });
+
+      if (entry.playBtn) {
+        entry.playBtn.addEventListener('click', () => {
+          if (entry.audio.paused) {
+            pauseAllExcept(entry);
+            const playPromise = entry.audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {
+                setTrackIdleUI(entry, 'READY');
+              });
+            }
+            markDecoded('lab', 'lab', `AI作曲プロトタイプ「${entry.title}」（60秒抜粋）を再生中。`);
+          } else {
+            entry.audio.pause();
+            sfx.tick();
+          }
+        });
+      }
+
+      if (entry.seek) {
+        entry.seek.addEventListener('input', () => {
+          const dur = Number.isFinite(entry.audio.duration) && entry.audio.duration > 0 ? entry.audio.duration : 60;
+          const pct = Math.min(100, Math.max(0, Number(entry.seek.value) || 0));
+          entry.audio.currentTime = (pct / 100) * dur;
+          syncProgress(entry);
+        });
+      }
+    });
+
+    if (stopBtn) {
+      stopBtn.addEventListener('click', () => {
+        entries.forEach((entry) => {
+          if (entry.audio) {
+            entry.audio.pause();
+            entry.audio.currentTime = 0;
+            setTrackIdleUI(entry, 'READY');
+            syncProgress(entry);
+          }
+        });
+        activeEntry = null;
+        setConsoleIdle();
+        sfx.click();
+      });
+    }
+  })();
 
   /* ------------------------------------------------------------------------
      ACT 05: FINAL VAULT UNSEAL & ADAPTIVE RECOMMENDER
