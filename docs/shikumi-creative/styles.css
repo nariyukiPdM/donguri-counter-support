@@ -1698,6 +1698,11 @@ html.js-motion .career-item.is-active {
   transition: transform 340ms var(--ease-expo), box-shadow 340ms var(--ease-expo), border-color 220ms var(--ease-std);
 }
 
+.wip-book-card__poster--cover {
+  aspect-ratio: 5 / 8;
+  background: #F4F1EC;
+}
+
 .wip-book-card__poster:hover {
   transform: translateY(-3px);
   border-color: var(--accent);
@@ -1765,11 +1770,6 @@ html.js-motion .career-item.is-active {
   background-position: -1px -1px;
 }
 
-.wip-book-card__title--code {
-  font-family: var(--font-mono);
-  letter-spacing: 0.14em;
-}
-
 .wip-book-card__title {
   margin: 0 0 14px;
   font-family: var(--font-display);
@@ -1777,6 +1777,44 @@ html.js-motion .career-item.is-active {
   font-weight: 600;
   line-height: 1.46;
   word-break: auto-phrase;
+}
+
+.wip-book-card__subtitle {
+  margin: -4px 0 16px;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: #1E3D58;
+}
+
+.wip-book-card__abbr {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(30, 61, 88, 0.36);
+  background: rgba(30, 61, 88, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1.45;
+  color: #1E3D58;
+  vertical-align: 0.04em;
+}
+
+.wip-book-card__en {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  color: #1E3D58;
+}
+
+.wip-book-card__ja {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #1E3D58;
 }
 
 .wip-book-card__desc {
