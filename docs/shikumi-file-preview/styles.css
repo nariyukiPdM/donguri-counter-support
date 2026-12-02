@@ -1112,6 +1112,12 @@ a {
   gap: 10px;
 }
 
+.specimen__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .specimen__title {
   margin: 0;
   font-family: var(--font-display-jp);
@@ -1121,8 +1127,27 @@ a {
   color: var(--ink);
 }
 
+.specimen__title--long {
+  font-size: clamp(1.25rem, 2.2vw, 1.72rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
 .specimen__title--night {
   color: var(--paper);
+}
+
+.specimen__subtitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.84rem, 1.2vw, 0.94rem);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cobalt);
+}
+
+.specimen__subtitle--night {
+  color: var(--cyan);
 }
 
 .specimen__sub {
@@ -1203,6 +1228,11 @@ a {
   padding-top: 6px;
 }
 
+.specimen__cta-row .btn {
+  text-align: center;
+  line-height: 1.4;
+}
+
 /* Interactive Toy Stage Container */
 .toy-stage {
   display: flex;
@@ -1256,7 +1286,7 @@ a {
   color: rgba(242, 244, 248, 0.78);
 }
 
-/* Toy 01: Acorn Counter */
+/* Toy 01: どんぐりカウンター */
 .acorn-readout {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1398,7 +1428,7 @@ a {
   box-shadow: 4px 4px 0 var(--ink);
 }
 
-/* Toy 02: Tokei Radial Clock */
+/* Toy 02: 子供にご飯を食べさせるための時計 Radial Clock */
 .tokei-mode-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -474,7 +474,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     SPECIMEN 02: どんぐりカウンター / Acorn Counter PLAYABLE DEMO
+     SPECIMEN 02: どんぐりカウンター PLAYABLE DEMO
   ------------------------------------------------------------------------ */
   (function initAcornDemo() {
     const pickBtn = document.getElementById('acornPickBtn');
@@ -580,9 +580,9 @@
   })();
 
   /* ------------------------------------------------------------------------
-     SPECIMEN 03: Tokei VISUAL REMAINING-TIME VOLUME DEMO
+     SPECIMEN 03: 子供にご飯を食べさせるための時計 VISUAL REMAINING-TIME VOLUME DEMO
   ------------------------------------------------------------------------ */
-  (function initTokeiDemo() {
+  (function initClockDemo() {
     const stage = document.getElementById('tokeiStage');
     const svg = document.getElementById('tokeiSvg');
     const ticksGroup = document.getElementById('tokeiTicks');
@@ -668,11 +668,11 @@
             '数字と針だけにして比較中。親が「あと何分で食べるの？」と聞いても、数字だけでは子どもに残り時間の量感が伝わらない。'
           );
         } else {
-          if (statusEl) statusEl.textContent = `量感表示（Tokei）— 赤い面積の広さで「${describeVolume(minutes)}」が直感で分かる`;
+          if (statusEl) statusEl.textContent = `量感表示 — 赤い面積の広さで「${describeVolume(minutes)}」が直感で分かる`;
           markDecoded(
             'tokei',
             'apps',
-            'Tokeiの量感表示へ切替。見えない残り時間を色の“かたまり”に置き換えると、子どもが一目で把握できる。'
+            '「子供にご飯を食べさせるための時計」の量感表示へ切替。見えない残り時間を色の“かたまり”に置き換えると、子どもが一目で把握できる。'
           );
         }
       }
@@ -834,7 +834,7 @@
         markDecoded(
           'tokei',
           'apps',
-          `Tokei を ${m}分 にセット。「${String(m).padStart(2, '0')}:00」という数字だけでは掴めない残り時間が、赤い面積なら直感で分かる。`
+          `「子供にご飯を食べさせるための時計」を ${m}分 にセット。「${String(m).padStart(2, '0')}:00」という数字だけでは掴めない残り時間が、赤い面積なら直感で分かる。`
         );
       });
     });
@@ -857,7 +857,7 @@
         markDecoded(
           'tokei',
           'apps',
-          'Tokei の早送り検証を開始。数字のカウントダウンではなく、残り時間の量感が減っていくから子どもにも直感で伝わる。'
+          '「子供にご飯を食べさせるための時計」の早送り検証を開始。数字のカウントダウンではなく、残り時間の量感が減っていくから子どもにも直感で伝わる。'
         );
 
         timerId = window.setInterval(() => {
@@ -1005,7 +1005,7 @@
   const routeCopy = {
     both: '2冊を並べて表示中。物語アプローチと子育て×PdMアプローチ、気になる方から開いてみてほしい。',
     spy: 'おすすめ：『魔王軍のスパイですが、転生PdMのプロダクト・ビジョンに毒されて、人類を救うプロダクトをリリースしそうです』— 秘書ヴィノが登場する物語でPdMを体感できる一冊（Kindle ¥800 / Unlimited対象）。',
-    parenting: 'おすすめ：『子育ては最強のプロダクトマネジメントである』— どんぐりカウンターやTokeiの裏側にある、日常とPdMの交差点を読む一冊（Kindle ¥800 / Unlimited対象）。',
+    parenting: 'おすすめ：『子育ては最強のプロダクトマネジメントである』— 「どんぐりカウンター」や「子供にご飯を食べさせるための時計」の裏側にある、日常とPdMの交差点を読む一冊（Kindle ¥800 / Unlimited対象）。',
   };
 
   routeBtns.forEach((btn) => {
@@ -1237,7 +1237,7 @@
       reason: 'ACT 02のアプリ体験に多く触れてくれました。生活の摩擦をほどく実物のiOSアプリと、その裏にある思考をまとめた一冊から入るのが最も面白いはずです。',
       links: [
         { label: 'どんぐりカウンター (App Store) ↗', url: 'https://apps.apple.com/app/id6815100082', style: 'btn--volt' },
-        { label: 'Tokei (App Store) ↗', url: 'https://apps.apple.com/app/id6830031017', style: 'btn--white' },
+        { label: '子供にご飯を食べさせるための時計 (App Store) ↗', url: 'https://apps.apple.com/app/id6830031017', style: 'btn--white' },
         { label: '子育ては最強のプロダクトマネジメントである ↗', url: 'https://www.amazon.co.jp/dp/B0H8HYLT79', style: 'btn--vermilion' },
       ],
     },
