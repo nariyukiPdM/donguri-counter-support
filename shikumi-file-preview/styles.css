@@ -2621,6 +2621,12 @@ a {
   transition: transform 0.22s var(--ease-snap), border-color 0.2s, box-shadow 0.22s var(--ease-snap);
 }
 
+.book-wip-poster-frame--cover {
+  max-width: 256px;
+  aspect-ratio: 5 / 8;
+  border-color: var(--volt);
+}
+
 .book-wip-poster-btn:hover .book-wip-poster-frame {
   transform: translateY(-4px);
   border-color: var(--volt);
@@ -2647,6 +2653,12 @@ a {
   color: var(--volt);
 }
 
+.book-wip-poster-tag--cover {
+  background: var(--volt);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
 .book-wip-poster-frame img {
   width: 100%;
   height: 100%;
@@ -2662,6 +2674,29 @@ a {
   flex: 1;
 }
 
+.book-wip-card__abbr {
+  margin: -4px 0 0;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  background: rgba(94, 234, 212, 0.08);
+  border-left: 3px solid var(--cyan);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(242, 244, 248, 0.92);
+}
+
+.book-wip-card__abbr-code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+
 .book-wip-card__foot {
   margin-top: auto;
   padding: 10px 14px;
@@ -2674,7 +2709,7 @@ a {
   color: rgba(242, 244, 248, 0.74);
 }
 
-/* Blueprint visual accent for Book 5 (EDPM — confidential work in progress) */
+/* Blueprint visual accent for Book 5 (EDPM — Experiment-Driven Product Management) */
 .book-wip-card--blueprint {
   border-color: rgba(94, 234, 212, 0.72);
 }
