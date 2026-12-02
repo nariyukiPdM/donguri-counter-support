@@ -2790,6 +2790,13 @@ a {
   gap: 8px;
 }
 
+.media-article-card__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .media-article-card__badge {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -2808,6 +2815,12 @@ a {
   background: rgba(216, 255, 0, 0.14);
   border: 1px solid rgba(216, 255, 0, 0.55);
   color: var(--volt);
+}
+
+.media-article-card__badge--pinned {
+  background: var(--volt);
+  border: 1px solid var(--volt);
+  color: var(--ink);
 }
 
 .media-article-card__date,
