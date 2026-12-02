@@ -63,24 +63,13 @@
     click() {
       playTone({ freq: 620, endFreq: 260, duration: 0.045, type: 'square', gain: 0.035 });
     },
-    acornPop(step) {
-      const notes = [330, 370, 415, 440, 494, 554, 587, 659];
-      const base = notes[step % notes.length];
-      playTone({ freq: base, endFreq: base * 1.18, duration: 0.09, type: 'triangle', gain: 0.06 });
-    },
-    acornReturn() {
+    chime() {
       playTone({ freq: 440, duration: 0.1, type: 'triangle', gain: 0.06, delay: 0 });
       playTone({ freq: 554.37, duration: 0.1, type: 'triangle', gain: 0.06, delay: 0.07 });
       playTone({ freq: 659.25, duration: 0.16, type: 'triangle', gain: 0.07, delay: 0.14 });
     },
     tick() {
       playTone({ freq: 980, endFreq: 420, duration: 0.025, type: 'sine', gain: 0.03 });
-    },
-    nightChime() {
-      const pentatonic = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
-      const root = pentatonic[Math.floor(Math.random() * pentatonic.length)];
-      playTone({ freq: root, duration: 0.55, type: 'sine', gain: 0.045 });
-      playTone({ freq: root * 1.5, duration: 0.65, type: 'sine', gain: 0.028, delay: 0.06 });
     },
     stamp() {
       playTone({ freq: 190, endFreq: 80, duration: 0.11, type: 'sawtooth', gain: 0.055 });
@@ -168,8 +157,8 @@
         soundToggleLabel.textContent = state.soundEnabled ? 'SFX: ON' : 'SFX: OFF';
       }
       if (state.soundEnabled) {
-        sfx.acornReturn();
-        setVinoMessage('音響フィードバック ON。装置のクリック音や波紋の響きが有効になった。', true);
+        sfx.chime();
+        setVinoMessage('音響フィードバック ON。スイッチや切替時のクリック音が有効になった。', true);
       } else {
         setVinoMessage('音響フィードバック OFF。静粛モードに戻した。', true);
       }
@@ -387,7 +376,7 @@
     rd: {
       code: 'LAYER 01 // 2009– R&D & COMMERCIALIZATION',
       heading: 'セキュリティR&Dから、スマートグラス・VRの商品化まで',
-      body: '2009年に大阪大学大学院 情報科学研究科を修了後、大手システムインテグレータのR&Dへ。技術の検証で終わらせず、プロトタイプから事業化・売上貢献まで一貫してリードする原型をこの現場で築いた。',
+      body: '2009年に大学院で情報科学を修了後、大手システムインテグレータのR&Dへ。技術の検証で終わらせず、プロトタイプから事業化・売上貢献まで一貫してリードする原型をこの現場で築いた。',
       points: [
         '<strong>セキュリティR&amp;D（3年）</strong>：情報セキュリティスペシャリスト資格を取得し、Webアプリ／モバイルセキュリティの研究開発を担当。',
         '<strong>スマートグラス遠隔作業支援システム</strong>：R&amp;Dをリードしグループ内へ提供・商品化。<strong>売上数千万円規模</strong>へ立ち上げ。',
@@ -429,8 +418,8 @@
         '<strong>日常への実装</strong>：公園のどんぐり、子どもの見えない残り時間、夜の寄り添い——生活の摩擦を<strong>3本のiOSアプリ</strong>へ。',
         '<strong>思考の体系化と発信</strong>：<strong>Kindle書籍2冊</strong>、<strong>note</strong>連載、<strong>Zenn</strong>（技術・AI実践、第4弾まで公開）、<strong>YouTube「仕組み研究所」</strong>、<strong>X</strong>で公開中。',
       ],
-      vino: 'ヴィノの所見：「これで4層すべて繋がったな。数億円規模のR&Dや海外基盤、数百万規模B2Bを背負ってきた男がなぜどんぐりや時計まで作るのか——次の展示室で実物を触って確かめよう。」',
-      hud: '地層04確認：数百万規模B2Bの現役PdM。次のACT 02で動く証拠品（3つのアプリ）を検証しよう。',
+      vino: 'ヴィノの所見：「これで4層すべて繋がったな。数億円規模のR&Dや海外基盤、数百万規模B2Bを背負ってきた男がなぜどんぐりや時計まで作るのか——次の展示室で実物のスクリーンショットを確かめよう。」',
+      hud: '地層04確認：数百万規模B2Bの現役PdM。次のACT 02で3つのアプリの実物スクリーンショットを確認しよう。',
     },
   };
 
@@ -474,525 +463,254 @@
   });
 
   /* ------------------------------------------------------------------------
-     SPECIMEN 02: どんぐりカウンター PLAYABLE DEMO
+     SPECIMENS 02–04: APP STORE SCREENSHOT GALLERIES & LIGHTBOX (IMAGE VIEWING ONLY)
   ------------------------------------------------------------------------ */
-  (function initAcornDemo() {
-    const pickBtn = document.getElementById('acornPickBtn');
-    const returnBtn = document.getElementById('acornReturnBtn');
-    const tray = document.getElementById('acornTray');
-    const placeholder = document.getElementById('acornPlaceholder');
-    const countEl = document.getElementById('acornCount');
-    const returnedEl = document.getElementById('acornReturned');
-    const statusEl = document.getElementById('acornStatus');
+  (function initAppGalleries() {
+    const galleries = document.querySelectorAll('.shot-gallery[data-gallery]');
+    if (!galleries.length) return;
 
-    if (!pickBtn || !returnBtn || !tray) return;
+    const lightbox = document.getElementById('shotLightbox');
+    const lightboxBackdrop = document.getElementById('lightboxBackdrop');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxAppTitle = document.getElementById('lightboxAppTitle');
+    const lightboxAppSub = document.getElementById('lightboxAppSub');
+    const lightboxThumbs = document.getElementById('lightboxThumbs');
 
-    let picked = 0;
-    let returnedTotal = 0;
-    const MAX_VISIBLE_ICONS = 24;
-    const acornColors = ['#FF3B1D', '#1326FF', '#0B0D17', '#D97706'];
+    const galleryVinoComments = {
+      donguri: '「どんぐりカウンター」の実物スクリーンショットを確認。撮って数えて森へ返す設計がひと目で伝わるな。',
+      tokei: '「子供にご飯を食べさせるための時計」のiPadパネルを確認。指で針を回す操作と時間切れの演出が強烈だ。',
+      yorukoe: '「よるこえ」の実物スクリーンショットを確認。昼の2本から一転、夜の気配だけを残した引き算の設計だな。',
+    };
+
+    const galleryControllers = new Map();
+    let activeLightboxKey = null;
+    let activeLightboxIndex = 0;
+    let lightboxTriggerEl = null;
 
     function pad2(n) {
       return String(n).padStart(2, '0');
     }
 
-    function createAcornEl(index) {
-      const wrap = document.createElement('span');
-      wrap.className = 'acorn-item';
-      const rot = Math.round((Math.random() - 0.5) * 28);
-      wrap.style.setProperty('--rot', `${rot}deg`);
-      const bodyColor = acornColors[index % acornColors.length];
-      wrap.innerHTML = `
-        <svg viewBox="0 0 32 36" width="32" height="36" aria-hidden="true">
-          <path d="M16 2 C16 2 18 4 17 7" stroke="#0B0D17" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-          <path d="M5 13 C5 8 10 6 16 6 C22 6 27 8 27 13 Z" fill="#0B0D17"/>
-          <line x1="7" y1="11" x2="25" y2="11" stroke="#D8FF00" stroke-width="1.5"/>
-          <path d="M7 13 H25 C25 24 21 31 16 33 C11 31 7 24 7 13 Z" fill="${bodyColor}" stroke="#0B0D17" stroke-width="2"/>
-          <circle cx="13" cy="19" r="2" fill="#F2F4F8" opacity="0.7"/>
-        </svg>
-      `;
-      return wrap;
+    function setGalleryIndex(key, nextIndex, shouldScrollStrip = false) {
+      const ctrl = galleryControllers.get(key);
+      if (!ctrl || !ctrl.cards.length) return;
+      const total = ctrl.cards.length;
+      const idx = ((nextIndex % total) + total) % total;
+      ctrl.index = idx;
+
+      ctrl.cards.forEach((card, i) => {
+        card.classList.toggle('is-active', i === idx);
+      });
+
+      if (ctrl.counterEl) {
+        ctrl.counterEl.textContent = `${pad2(idx + 1)} / ${pad2(total)}`;
+      }
+
+      if (shouldScrollStrip && ctrl.stripEl && ctrl.stripEl.scrollWidth > ctrl.stripEl.clientWidth + 4) {
+        const targetCard = ctrl.cards[idx];
+        if (targetCard && typeof targetCard.scrollIntoView === 'function') {
+          targetCard.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            inline: 'center',
+            block: 'nearest',
+          });
+        }
+      }
     }
 
-    pickBtn.addEventListener('click', () => {
-      picked += 1;
-      if (placeholder) placeholder.hidden = true;
-      if (countEl) countEl.textContent = pad2(picked);
-      returnBtn.disabled = false;
+    function renderLightbox() {
+      if (!lightbox || !activeLightboxKey) return;
+      const ctrl = galleryControllers.get(activeLightboxKey);
+      if (!ctrl || !ctrl.shots.length) return;
 
-      if (picked <= MAX_VISIBLE_ICONS) {
-        tray.appendChild(createAcornEl(picked));
-      } else {
-        let extraBadge = tray.querySelector('.acorn-overflow');
-        if (!extraBadge) {
-          extraBadge = document.createElement('span');
-          extraBadge.className = 'toy-badge acorn-overflow';
-          tray.appendChild(extraBadge);
-        }
-        extraBadge.textContent = `+${picked - MAX_VISIBLE_ICONS} MORE`;
+      const total = ctrl.shots.length;
+      const idx = ((activeLightboxIndex % total) + total) % total;
+      activeLightboxIndex = idx;
+      const shot = ctrl.shots[idx];
+
+      if (lightboxAppTitle) lightboxAppTitle.textContent = ctrl.appName;
+      if (lightboxAppSub) lightboxAppSub.textContent = ctrl.appSub;
+      if (lightboxCounter) lightboxCounter.textContent = `${pad2(idx + 1)} / ${pad2(total)}`;
+      if (lightboxImg) {
+        lightboxImg.src = shot.src;
+        lightboxImg.alt = shot.alt;
+      }
+      if (lightboxCaption) lightboxCaption.textContent = shot.caption;
+
+      if (lightboxThumbs) {
+        lightboxThumbs.innerHTML = '';
+        ctrl.shots.forEach((item, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `lightbox__thumb${i === idx ? ' is-active' : ''}`;
+          btn.setAttribute('aria-label', `${ctrl.appName} スクリーンショット ${i + 1}枚目を表示`);
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = '';
+          btn.appendChild(img);
+          btn.addEventListener('click', () => {
+            sfx.tick();
+            activeLightboxIndex = i;
+            setGalleryIndex(activeLightboxKey, i, false);
+            renderLightbox();
+          });
+          lightboxThumbs.appendChild(btn);
+        });
       }
 
-      if (statusEl) {
-        statusEl.textContent = picked === 1
-          ? '1個拾った！もっと拾うか「元の場所へ戻す」を押そう'
-          : `${picked}個カウント中——満足したら元の場所へ戻そう`;
+      setGalleryIndex(activeLightboxKey, idx, false);
+    }
+
+    function openLightbox(key, index, trigger) {
+      if (!lightbox) return;
+      const ctrl = galleryControllers.get(key);
+      if (!ctrl) return;
+
+      activeLightboxKey = key;
+      activeLightboxIndex = index;
+      lightboxTriggerEl = trigger || null;
+      renderLightbox();
+
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      sfx.click();
+      markDecoded(key, 'apps', galleryVinoComments[key]);
+      if (lightboxClose) lightboxClose.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightbox || lightbox.hidden) return;
+      lightbox.hidden = true;
+      activeLightboxKey = null;
+      if (!drawer || !drawer.classList.contains('is-open')) {
+        document.body.style.overflow = '';
+      }
+      if (lightboxTriggerEl && typeof lightboxTriggerEl.focus === 'function') {
+        lightboxTriggerEl.focus();
+      }
+    }
+
+    function stepLightbox(delta) {
+      if (!activeLightboxKey) return;
+      sfx.tick();
+      activeLightboxIndex += delta;
+      renderLightbox();
+    }
+
+    galleries.forEach((galleryEl) => {
+      const key = galleryEl.getAttribute('data-gallery');
+      if (!key) return;
+
+      const appName = galleryEl.getAttribute('data-app-name') || '';
+      const appSub = galleryEl.getAttribute('data-app-sub') || '';
+      const stripEl = galleryEl.querySelector('[data-gallery-strip]');
+      const counterEl = galleryEl.querySelector('[data-gallery-counter]');
+      const prevBtn = galleryEl.querySelector('[data-gallery-prev]');
+      const nextBtn = galleryEl.querySelector('[data-gallery-next]');
+      const openBtn = galleryEl.querySelector('[data-gallery-open]');
+      const cards = Array.from(galleryEl.querySelectorAll('.shot-card'));
+
+      const shots = cards.map((card) => {
+        const img = card.querySelector('img');
+        return {
+          src: card.getAttribute('data-shot-src') || (img ? img.getAttribute('src') : '') || '',
+          alt: img ? img.getAttribute('alt') || '' : '',
+          caption: card.getAttribute('data-shot-caption') || '',
+        };
+      });
+
+      const controller = {
+        key,
+        appName,
+        appSub,
+        stripEl,
+        counterEl,
+        cards,
+        shots,
+        index: 0,
+      };
+      galleryControllers.set(key, controller);
+
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+          setGalleryIndex(key, idx, false);
+          openLightbox(key, idx, card);
+        });
+      });
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          sfx.tick();
+          setGalleryIndex(key, controller.index - 1, true);
+          markDecoded(key, 'apps', galleryVinoComments[key]);
+        });
       }
 
-      sfx.acornPop(picked);
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          sfx.tick();
+          setGalleryIndex(key, controller.index + 1, true);
+          markDecoded(key, 'apps', galleryVinoComments[key]);
+        });
+      }
 
-      if (picked >= 3 && !state.decoded.has('acorn')) {
-        markDecoded('acorn', 'apps', 'どんぐりカウンター作動中。次は「元の場所へ戻す」を押してみてくれ！');
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          openLightbox(key, controller.index, openBtn);
+        });
       }
     });
 
-    returnBtn.addEventListener('click', () => {
-      if (picked === 0) return;
-      const batch = picked;
-      returnedTotal += batch;
-      picked = 0;
-
-      const items = tray.querySelectorAll('.acorn-item');
-      items.forEach((el, idx) => {
-        el.style.animationDelay = `${Math.min(idx * 22, 220)}ms`;
-        el.classList.add('is-returning');
-      });
-
-      returnBtn.disabled = true;
-      if (countEl) countEl.textContent = '00';
-      if (returnedEl) returnedEl.textContent = pad2(returnedTotal);
-      if (statusEl) statusEl.textContent = `${batch}個を記録して元の場所へ戻しました ✓`;
-
-      sfx.acornReturn();
-      markDecoded(
-        'acorn',
-        'apps',
-        `「ダメ」と禁止せず、数えて記録して元の場所へ戻す——${batch}個のどんぐりが森へ還った。見事な仕組みだ！`
-      );
-
-      window.setTimeout(() => {
-        tray.querySelectorAll('.acorn-item, .acorn-overflow').forEach((el) => el.remove());
-        if (placeholder && picked === 0) {
-          placeholder.hidden = false;
-          placeholder.textContent = `記録済（累計 ${returnedTotal}個を返還）— また拾ってみよう`;
-        }
-      }, prefersReducedMotion ? 20 : 480);
-    });
-  })();
-
-  /* ------------------------------------------------------------------------
-     SPECIMEN 03: 子供にご飯を食べさせるための時計 VISUAL REMAINING-TIME VOLUME DEMO
-  ------------------------------------------------------------------------ */
-  (function initClockDemo() {
-    const stage = document.getElementById('tokeiStage');
-    const svg = document.getElementById('tokeiSvg');
-    const ticksGroup = document.getElementById('tokeiTicks');
-    const wedge = document.getElementById('tokeiWedge');
-    const hand = document.getElementById('tokeiHand');
-    const handle = document.getElementById('tokeiHandle');
-    const minText = document.getElementById('tokeiMinText');
-    const subText = document.getElementById('tokeiSubText');
-    const digitalValEl = document.getElementById('tokeiDigitalVal');
-    const feelValEl = document.getElementById('tokeiFeelVal');
-    const feelFillEl = document.getElementById('tokeiFeelFill');
-    const feelHintEl = document.getElementById('tokeiFeelHint');
-    const statusEl = document.getElementById('tokeiStatus');
-    const modeBtns = document.querySelectorAll('.tokei-mode-btn');
-    const presetBtns = document.querySelectorAll('.preset-btn');
-    const playBtn = document.getElementById('tokeiPlayBtn');
-
-    if (!svg || !ticksGroup || !wedge || !handle) return;
-
-    const CX = 120;
-    const CY = 120;
-    const R = 94;
-    const HAND_R = 82;
-
-    // Build 60 crisp watch ticks
-    for (let i = 0; i < 60; i++) {
-      const isMajor = i % 5 === 0;
-      const rad = ((i * 6) - 90) * (Math.PI / 180);
-      const inner = isMajor ? 95 : 100;
-      const outer = 105;
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', (CX + Math.cos(rad) * inner).toFixed(1));
-      line.setAttribute('y1', (CY + Math.sin(rad) * inner).toFixed(1));
-      line.setAttribute('x2', (CX + Math.cos(rad) * outer).toFixed(1));
-      line.setAttribute('y2', (CY + Math.sin(rad) * outer).toFixed(1));
-      line.setAttribute('stroke', '#0B0D17');
-      line.setAttribute('stroke-width', isMajor ? '2.5' : '1');
-      ticksGroup.appendChild(line);
-    }
-
-    let minutes = 20;
-    let viewMode = 'volume'; // 'volume' | 'digital'
-    let isPlaying = false;
-    let timerId = null;
-
-    function formatDigital(mins) {
-      const totalSec = Math.max(0, Math.round(mins * 60));
-      const mm = Math.floor(totalSec / 60);
-      const ss = totalSec % 60;
-      return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-    }
-
-    function describeVolume(mins) {
-      if (mins <= 0.05) return 'ゼロ（おわり）';
-      if (mins <= 5) return 'あとほんの少し';
-      if (mins <= 12) return 'もうすぐおわり';
-      if (mins <= 17) return 'だいたい 1/4';
-      if (mins <= 24) return 'だいたい 1/3';
-      if (mins <= 36) return '半分くらい';
-      if (mins <= 48) return 'まだたっぷりある';
-      return 'ほぼ満タン';
-    }
-
-    function setViewMode(nextMode, announce = false) {
-      viewMode = nextMode === 'digital' ? 'digital' : 'volume';
-      if (stage) {
-        stage.classList.toggle('is-compare-digital', viewMode === 'digital');
-      }
-      modeBtns.forEach((btn) => {
-        const active = btn.getAttribute('data-tokei-mode') === viewMode;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-      renderClock(minutes);
-
-      if (announce) {
+    if (lightboxClose) {
+      lightboxClose.addEventListener('click', () => {
         sfx.click();
-        if (viewMode === 'digital') {
-          if (statusEl) statusEl.textContent = '比較中：数字と針だけ — 読めても「あとどれくらいか」の量感が湧きにくい';
-          markDecoded(
-            'tokei',
-            'apps',
-            '数字と針だけにして比較中。親が「あと何分で食べるの？」と聞いても、数字だけでは子どもに残り時間の量感が伝わらない。'
-          );
-        } else {
-          if (statusEl) statusEl.textContent = `量感表示 — 赤い面積の広さで「${describeVolume(minutes)}」が直感で分かる`;
-          markDecoded(
-            'tokei',
-            'apps',
-            '「子供にご飯を食べさせるための時計」の量感表示へ切替。見えない残り時間を色の“かたまり”に置き換えると、子どもが一目で把握できる。'
-          );
-        }
-      }
-    }
-
-    function renderClock(mins) {
-      const clamped = Math.max(0, Math.min(60, mins));
-      minutes = clamped;
-      const displayMin = Math.ceil(clamped);
-      const digitalStr = formatDigital(clamped);
-
-      if (digitalValEl) digitalValEl.textContent = digitalStr;
-      if (feelFillEl) feelFillEl.style.width = `${((clamped / 60) * 100).toFixed(1)}%`;
-
-      if (viewMode === 'digital') {
-        if (minText) minText.textContent = digitalStr;
-        if (subText) subText.textContent = '数字のみ';
-        if (feelValEl) feelValEl.textContent = '量感が見えない状態';
-        if (feelHintEl) feelHintEl.textContent = '「量感で見える化」に戻して比較';
-      } else {
-        if (minText) minText.textContent = `${displayMin}分`;
-        if (subText) subText.textContent = clamped <= 0.05 ? 'おわり' : '量感表示';
-        if (feelValEl) feelValEl.textContent = describeVolume(clamped);
-        if (feelHintEl) {
-          feelHintEl.textContent = clamped <= 0.05
-            ? '色が消えて「おわり」が直感で分かる'
-            : '色の広さで一目で直感把握';
-        }
-      }
-      svg.setAttribute('aria-valuenow', String(displayMin));
-
-      if (clamped <= 0.05) {
-        wedge.setAttribute('d', '');
-        handle.setAttribute('cx', String(CX));
-        handle.setAttribute('cy', String(CY - R));
-        if (hand) {
-          hand.setAttribute('x2', String(CX));
-          hand.setAttribute('y2', String(CY - HAND_R));
-        }
-      } else if (clamped >= 59.95) {
-        wedge.setAttribute(
-          'd',
-          `M ${CX} ${CY - R} A ${R} ${R} 0 1 1 ${CX - 0.1} ${CY - R} Z`
-        );
-        handle.setAttribute('cx', String(CX));
-        handle.setAttribute('cy', String(CY - R));
-        if (hand) {
-          hand.setAttribute('x2', String(CX));
-          hand.setAttribute('y2', String(CY - HAND_R));
-        }
-      } else {
-        const angleDeg = (clamped / 60) * 360;
-        const rad = (angleDeg - 90) * (Math.PI / 180);
-        const endX = CX + Math.cos(rad) * R;
-        const endY = CY + Math.sin(rad) * R;
-        const largeArc = angleDeg > 180 ? 1 : 0;
-        const d = `M ${CX} ${CY} L ${CX} ${CY - R} A ${R} ${R} 0 ${largeArc} 1 ${endX.toFixed(2)} ${endY.toFixed(2)} Z`;
-        wedge.setAttribute('d', d);
-        handle.setAttribute('cx', endX.toFixed(2));
-        handle.setAttribute('cy', endY.toFixed(2));
-        if (hand) {
-          hand.setAttribute('x2', (CX + Math.cos(rad) * HAND_R).toFixed(2));
-          hand.setAttribute('y2', (CY + Math.sin(rad) * HAND_R).toFixed(2));
-        }
-      }
-
-      presetBtns.forEach((b) => {
-        b.classList.toggle('is-active', Number(b.getAttribute('data-min')) === displayMin);
+        closeLightbox();
       });
     }
-
-    function stopDemo() {
-      isPlaying = false;
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-      }
-      if (playBtn) {
-        playBtn.setAttribute('aria-pressed', 'false');
-        playBtn.textContent = '▶ 早送りで「残りの量感」が減る様子を見る';
-      }
+    if (lightboxBackdrop) {
+      lightboxBackdrop.addEventListener('click', closeLightbox);
+    }
+    if (lightboxPrev) {
+      lightboxPrev.addEventListener('click', () => stepLightbox(-1));
+    }
+    if (lightboxNext) {
+      lightboxNext.addEventListener('click', () => stepLightbox(1));
     }
 
-    function updateFromPointer(clientX, clientY) {
-      const rect = svg.getBoundingClientRect();
-      const x = clientX - (rect.left + rect.width / 2);
-      const y = clientY - (rect.top + rect.height / 2);
-      let deg = (Math.atan2(y, x) * 180) / Math.PI + 90;
-      if (deg < 0) deg += 360;
-      const newMin = Math.max(1, Math.min(60, Math.round((deg / 360) * 60) || 60));
-      if (newMin !== Math.round(minutes)) {
-        sfx.tick();
-      }
-      renderClock(newMin);
-      if (statusEl) {
-        statusEl.textContent = viewMode === 'digital'
-          ? `比較中（${String(newMin).padStart(2, '0')}:00）— 針と数字だけでは残りの量感が伝わりにくい`
-          : `残り ${newMin}分（${describeVolume(newMin)}）— 赤い面積の広さで直感的に分かる`;
-      }
-      markDecoded(
-        'tokei',
-        'apps',
-        'なるほど！時計の数字が読めても「あとどれくらいか」の量感は掴めない。面積で見える化すれば子どもにも直感で伝わるな。'
-      );
-    }
-
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextMode = btn.getAttribute('data-tokei-mode') || 'volume';
-        if (nextMode === viewMode) return;
-        setViewMode(nextMode, true);
-      });
-    });
-
-    let dragging = false;
-    svg.addEventListener('pointerdown', (e) => {
-      stopDemo();
-      dragging = true;
-      if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
-      updateFromPointer(e.clientX, e.clientY);
-    });
-
-    svg.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      updateFromPointer(e.clientX, e.clientY);
-    });
-
-    const endDrag = () => { dragging = false; };
-    svg.addEventListener('pointerup', endDrag);
-    svg.addEventListener('pointercancel', endDrag);
-
-    svg.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+    // Keyboard & touch-swipe support for Lightbox image viewing
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox || lightbox.hidden) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        stopDemo();
-        renderClock(Math.min(60, Math.round(minutes) + 1));
-        sfx.tick();
-        markDecoded('tokei', 'apps', '文字盤を調整。数字や針ではなく量感で見せると、残り時間が直感で掴めるな。');
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        stepLightbox(-1);
+      } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        stopDemo();
-        renderClock(Math.max(1, Math.round(minutes) - 1));
-        sfx.tick();
-        markDecoded('tokei', 'apps', '文字盤を調整。数字や針ではなく量感で見せると、残り時間が直感で掴めるな。');
+        stepLightbox(1);
       }
     });
 
-    presetBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        stopDemo();
-        const m = Number(btn.getAttribute('data-min')) || 15;
-        renderClock(m);
-        sfx.click();
-        if (statusEl) {
-          statusEl.textContent = viewMode === 'digital'
-            ? `比較中：${String(m).padStart(2, '0')}:00 — 「量感で見える化」に切り替えて違いを確認しよう`
-            : `${m}分にセット — 数字「${String(m).padStart(2, '0')}:00」と赤い面積の量感を比べてみよう`;
+    if (lightbox) {
+      let touchStartX = 0;
+      lightbox.addEventListener('touchstart', (e) => {
+        if (e.changedTouches && e.changedTouches.length) {
+          touchStartX = e.changedTouches[0].clientX;
         }
-        markDecoded(
-          'tokei',
-          'apps',
-          `「子供にご飯を食べさせるための時計」を ${m}分 にセット。「${String(m).padStart(2, '0')}:00」という数字だけでは掴めない残り時間が、赤い面積なら直感で分かる。`
-        );
-      });
-    });
-
-    if (playBtn) {
-      playBtn.addEventListener('click', () => {
-        if (isPlaying) {
-          stopDemo();
-          sfx.click();
-          return;
+      }, { passive: true });
+      lightbox.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 44) {
+          stepLightbox(dx < 0 ? 1 : -1);
         }
-        if (viewMode === 'digital') {
-          setViewMode('volume', false);
-        }
-        if (minutes <= 1) renderClock(15);
-        isPlaying = true;
-        playBtn.setAttribute('aria-pressed', 'true');
-        playBtn.textContent = '■ 早送りデモを止める';
-        if (statusEl) statusEl.textContent = '早送り再生中… 見えない残り時間が「減っていく量」として見える';
-        markDecoded(
-          'tokei',
-          'apps',
-          '「子供にご飯を食べさせるための時計」の早送り検証を開始。数字のカウントダウンではなく、残り時間の量感が減っていくから子どもにも直感で伝わる。'
-        );
-
-        timerId = window.setInterval(() => {
-          if (minutes <= 0.3) {
-            renderClock(0);
-            stopDemo();
-            sfx.acornReturn();
-            if (statusEl) statusEl.textContent = '残り量ゼロ（0分）！色が消えて「おわり」が直感で分かる ✓';
-            return;
-          }
-          renderClock(minutes - 0.35);
-          if (Math.floor(minutes * 3) % 3 === 0) sfx.tick();
-        }, 120);
-      });
+      }, { passive: true });
     }
-
-    renderClock(20);
-  })();
-
-  /* ------------------------------------------------------------------------
-     SPECIMEN 04: よるこえ NOCTURNAL ACOUSTIC WAVE CANVAS
-  ------------------------------------------------------------------------ */
-  (function initYorukoeDemo() {
-    const canvas = document.getElementById('yorukoeCanvas');
-    const pulseBtn = document.getElementById('yorukoePulseBtn');
-    const statusEl = document.getElementById('yorukoeStatus');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let w = 0;
-    let h = 0;
-    let t = 0;
-    const ripples = [];
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = rect.width;
-      h = rect.height;
-      canvas.width = Math.max(1, Math.floor(w * dpr));
-      canvas.height = Math.max(1, Math.floor(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    resize();
-    window.addEventListener('resize', () => {
-      resize();
-      if (prefersReducedMotion) draw();
-    }, { passive: true });
-
-    function spawnRipple(x, y, fromUser) {
-      ripples.push({ x, y, r: 6, maxR: Math.max(w, h) * 0.55, alpha: 0.9 });
-      if (ripples.length > 10) ripples.shift();
-
-      if (fromUser) {
-        sfx.nightChime();
-        if (statusEl) statusEl.textContent = '静かな波紋が広がっています…';
-        markDecoded(
-          'yorukoe',
-          'apps',
-          '昼間の公園や時間のやりとりから一転して、この静けさ……。耳元に寄り添う「よるこえ」、振れ幅が深いな。'
-        );
-        if (prefersReducedMotion) draw();
-      }
-    }
-
-    canvas.addEventListener('pointerdown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      spawnRipple(e.clientX - rect.left, e.clientY - rect.top, true);
-    });
-
-    if (pulseBtn) {
-      pulseBtn.addEventListener('click', () => {
-        spawnRipple(w * (0.35 + Math.random() * 0.3), h * (0.35 + Math.random() * 0.3), true);
-      });
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-
-      // Gentle breathing ambient aura
-      const breath = 0.5 + 0.5 * Math.sin(t * 0.025);
-      const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, Math.max(w, h) * 0.55);
-      grad.addColorStop(0, `rgba(94, 234, 212, ${(0.08 + breath * 0.08).toFixed(3)})`);
-      grad.addColorStop(1, 'rgba(7, 11, 24, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // 3 silky acoustic waves
-      const energy = ripples.reduce((acc, rp) => acc + rp.alpha, 0);
-      const waveConfigs = [
-        { amp: 14 + energy * 10, freq: 0.014, speed: 0.026, color: 'rgba(94, 234, 212, 0.78)', lw: 2 },
-        { amp: 10 + energy * 7, freq: 0.022, speed: -0.019, color: 'rgba(216, 255, 0, 0.32)', lw: 1.4 },
-        { amp: 18 + energy * 6, freq: 0.009, speed: 0.014, color: 'rgba(242, 244, 248, 0.25)', lw: 1.2 },
-      ];
-
-      waveConfigs.forEach((wc, idx) => {
-        ctx.beginPath();
-        ctx.strokeStyle = wc.color;
-        ctx.lineWidth = wc.lw;
-        for (let x = 0; x <= w; x += 6) {
-          const env = Math.sin((x / Math.max(1, w)) * Math.PI);
-          const y =
-            h * 0.5 +
-            Math.sin(x * wc.freq + t * wc.speed + idx * 1.4) * wc.amp * env;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      });
-
-      // Expanding ripples
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
-        ctx.beginPath();
-        ctx.strokeStyle = `rgba(94, 234, 212, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.8;
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.stroke();
-
-        rp.r += 2.2;
-        rp.alpha *= 0.968;
-        if (rp.alpha < 0.02 || rp.r > rp.maxR) {
-          ripples.splice(i, 1);
-        }
-      }
-
-      if (!prefersReducedMotion) {
-        t += 1;
-        requestAnimationFrame(draw);
-      }
-    }
-
-    draw();
   })();
 
   /* ------------------------------------------------------------------------
@@ -1061,15 +779,28 @@
         const rect = el.getBoundingClientRect();
         const px = (e.clientX - rect.left) / rect.width - 0.5;
         const py = (e.clientY - rect.top) / rect.height - 0.5;
-        el.style.setProperty('--rx', `${(-py * 10).toFixed(2)}deg`);
-        el.style.setProperty('--ry', `${(px * 14).toFixed(2)}deg`);
+        el.style.setProperty('--rx', `${(-py * 8).toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${(px * 12).toFixed(2)}deg`);
       });
       el.addEventListener('pointerleave', () => {
         el.style.setProperty('--rx', '0deg');
-        el.style.setProperty('--ry', '-4deg');
+        el.style.setProperty('--ry', '-3deg');
       });
     });
   }
+
+  document.querySelectorAll('[data-book-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const bookKey = link.getAttribute('data-book-link');
+      markDecoded(
+        'books',
+        'books',
+        bookKey === 'spy'
+          ? '『魔王軍のスパイ』のAmazon商品ページへ移動。読み分けガイドでは第1話試し読みも公開中だ。'
+          : '『子育ては最強のプロダクトマネジメントである』のAmazon商品ページへ移動。読み分けガイドも参考にどうぞ。'
+      );
+    });
+  });
 
   /* ------------------------------------------------------------------------
      SPECIMEN 06: ACT 04 SIGNAL LAB TUNER, OSCILLOSCOPE, GEARS & ZENN RACK
@@ -1186,18 +917,13 @@
     draw();
   })();
 
-  // YouTube gear speed control
-  const gearStage = document.getElementById('gearStage');
-  const speedPills = document.querySelectorAll('.speed-pill');
-  speedPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      const spd = pill.getAttribute('data-speed') || 'normal';
-      speedPills.forEach((p) => p.classList.toggle('is-active', p === pill));
-      if (gearStage) gearStage.setAttribute('data-speed', spd);
-      sfx.click();
-      markDecoded('lab', 'lab', `仕組み研究所ビジュアライザを [${spd.toUpperCase()}] に切替。短い動画で仕組みを解く拠点だ。`);
+  // YouTube channel link telemetry
+  const youtubeChannelLink = document.getElementById('youtubeChannelLink');
+  if (youtubeChannelLink) {
+    youtubeChannelLink.addEventListener('click', () => {
+      markDecoded('lab', 'lab', 'YouTube「仕組み研究所」チャンネルを確認。公開中サンプルと近日公開3本もチェックしてくれ。');
     });
-  });
+  }
 
   // Zenn 4-step installment selector (strictly factual)
   const zennSlots = document.querySelectorAll('.zenn-slot');
@@ -1233,8 +959,8 @@
 
   const recommendations = {
     apps: {
-      title: '「動く仕組み」に惹かれたあなたへの最初の扉',
-      reason: 'ACT 02のアプリ体験に多く触れてくれました。生活の摩擦をほどく実物のiOSアプリと、その裏にある思考をまとめた一冊から入るのが最も面白いはずです。',
+      title: '「実物の仕組み」に惹かれたあなたへの最初の扉',
+      reason: 'ACT 02のアプリギャラリーをじっくり見てくれました。生活の摩擦をほどく実物のiOSアプリと、その裏にある思考をまとめた一冊から入るのが最も面白いはずです。',
       links: [
         { label: 'どんぐりカウンター (App Store) ↗', url: 'https://apps.apple.com/app/id6815100082', style: 'btn--volt' },
         { label: '子供にご飯を食べさせるための時計 (App Store) ↗', url: 'https://apps.apple.com/app/id6830031017', style: 'btn--white' },
@@ -1318,13 +1044,13 @@
           if (bonusUnlockedTag) bonusUnlockedTag.textContent = 'FULL DECODE APPENDIX // 6/6 完全解読・ヴィノの裏メモ';
           if (bonusUnlockedText) {
             bonusUnlockedText.textContent =
-              '「全6箇所の仕組みをすべて自分の手で触って検証するとは……相当な観察眼だ。もしあなたが同じように“世の中の摩擦を仕組みでほどくこと”にワクワクする人間なら、もう仲間みたいなものだ。noteでもZennでもYouTubeでも、そして魔王軍のスパイの物語の中でも、また会おう。」';
+              '「全6箇所の展示をすべて確認して解読するとは……相当な観察眼だ。もしあなたが同じように“世の中の摩擦を仕組みでほどくこと”にワクワクする人間なら、もう仲間みたいなものだ。noteでもZennでもYouTubeでも、そして魔王軍のスパイの物語の中でも、また会おう。」';
           }
         } else {
           if (bonusUnlockedTag) bonusUnlockedTag.textContent = `UNLOCKED APPENDIX // ヴィノの裏メモ（解読 ${count}/6）`;
           if (bonusUnlockedText) {
             bonusUnlockedText.textContent =
-              `「${count}つの仕組みを自分の手で動かしてくれたな。触ってみるとわかるはずだ——大げさな魔法じゃなく、小さな観察と設計の積み重ねが人の行動を変える。残り${TOTAL_SPECIMENS - count}箇所も解読すると、この裏メモがさらに書き換わるぞ。」`;
+              `「${count}箇所の展示をじっくり確認してくれたな。実物を見るとわかるはずだ——大げさな魔法じゃなく、小さな観察と設計の積み重ねが人の行動を変える。残り${TOTAL_SPECIMENS - count}箇所も解読すると、この裏メモがさらに書き換わるぞ。」`;
           }
         }
       } else {
@@ -1333,7 +1059,7 @@
         bonusUnlocked.hidden = true;
         const remain = 3 - count;
         if (bonusLockedText) {
-          bonusLockedText.textContent = `現在 ${count}/6 解読済み。上の展示デモをあと ${remain} 個触ると、ここにヴィノの裏メモが解放されます（上のチップから未解読の場所へジャンプできます）。`;
+          bonusLockedText.textContent = `現在 ${count}/6 解読済み。上の展示（経歴・アプリギャラリー・書籍・発信局）をあと ${remain} 箇所確認すると、ここにヴィノの裏メモが解放されます（上のチップから未解読の場所へジャンプできます）。`;
         }
       }
     }
