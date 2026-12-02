@@ -925,18 +925,44 @@
     });
   }
 
-  // Zenn 4-step installment selector (strictly factual)
+  // Zenn 4-step installment selector synced with the 4 article cards (strictly factual)
   const zennSlots = document.querySelectorAll('.zenn-slot');
+  const zennArticleCards = document.querySelectorAll('.media-article-card--zenn[data-zenn-slot]');
   const zennReadout = document.getElementById('zennReadout');
+  const zennSlotMeta = {
+    1: '2026-11-19｜3層×3経路のエージェント構成：Muse→VM内Codex→Mac内Claude Code',
+    2: '2026-11-24｜内部のAIと外部のAI ― Museを中心に、Codex・Claude Code・Suno・Colabまでを束ねる配置の話',
+    3: '2026-11-25｜開発だけじゃない ― Museを司令塔に、AIエージェント群へ執筆・健康管理・メルカリ・懸賞まで任せている話',
+    4: '2026-12-01｜複数AIレビューの回し方 ― 1つの事実資料を渡し、独立に分析させ、自分の下書きを批判させる',
+  };
   zennSlots.forEach((slot) => {
     slot.addEventListener('click', () => {
       const num = slot.getAttribute('data-slot');
       zennSlots.forEach((s) => s.classList.toggle('is-selected', s === slot));
+      zennArticleCards.forEach((card) => {
+        card.classList.toggle('is-selected', card.getAttribute('data-zenn-slot') === num);
+      });
       if (zennReadout) {
-        zennReadout.textContent = `LOG // 技術・AI実践記事：第${num}弾スロット選択中（現在、第4弾まで公開中 — 下のボタンからZennで閲覧）`;
+        const meta = zennSlotMeta[num];
+        zennReadout.textContent = meta
+          ? `LOG // 第${num}弾（${meta}）`
+          : `LOG // 技術・AI実践記事：第${num}弾スロット選択中（現在、第4弾まで公開中 — 下のカードからZennで閲覧）`;
       }
       sfx.tick();
       markDecoded('lab', 'lab', `Zenn 技術・AI実践ログ（第${num}弾 / 全4弾公開中）を確認。`);
+    });
+  });
+
+  // Channel media cards & profile card telemetry (note / Zenn / X)
+  const labLinkMessages = {
+    zenn: 'Zenn の技術・AI実践記事へ移動。構成図付きの実践ログを詳しく見てくれ。',
+    note: 'note の連載・代表記事へ移動。PdMの思考と言語化をそのまま辿れるぞ。',
+    x: 'X (@nariyuki_PdM) のプロフィールへ移動。ヴィノの平日発信もそこで確認できる。',
+  };
+  document.querySelectorAll('[data-lab-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const ch = link.getAttribute('data-lab-link');
+      markDecoded('lab', 'lab', labLinkMessages[ch] || 'ACT 04 の発信チャンネルを確認。');
     });
   });
 
