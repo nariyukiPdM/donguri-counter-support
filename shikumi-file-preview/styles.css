@@ -24,7 +24,7 @@
   --line-light: rgba(11, 13, 23, 0.16);
   --line-light-strong: rgba(11, 13, 23, 0.9);
 
-  --font-display-jp: 'Dela Gothic One', 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  --font-display-jp: 'IBM Plex Sans JP', 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
   --font-sans: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
   --font-display-en: 'Syne', 'Zen Kaku Gothic New', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -628,10 +628,11 @@ a {
 .act-header__title {
   margin: 8px 0 12px;
   font-family: var(--font-display-jp);
-  font-weight: 400;
-  font-size: clamp(1.55rem, 3.3vw, 2.55rem);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3.1vw, 2.45rem);
+  line-height: 1.32;
+  letter-spacing: 0.005em;
+  font-feature-settings: "palt" 1;
 }
 
 .act-header__desc {
@@ -827,10 +828,11 @@ a {
 .hero__title {
   margin: 0 0 24px;
   font-family: var(--font-display-jp);
-  font-weight: 400;
-  font-size: clamp(1.75rem, 4.1vw, 3.35rem);
-  line-height: 1.24;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  font-size: clamp(1.46rem, 3.35vw, 2.78rem);
+  line-height: 1.32;
+  letter-spacing: 0.005em;
+  font-feature-settings: "palt" 1;
 }
 
 .hero__line {
@@ -1132,9 +1134,11 @@ a {
 .specimen__title {
   margin: 0;
   font-family: var(--font-display-jp);
-  font-weight: 400;
-  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
-  line-height: 1.2;
+  font-weight: 700;
+  font-size: clamp(1.45rem, 2.7vw, 2.1rem);
+  line-height: 1.28;
+  letter-spacing: 0.005em;
+  font-feature-settings: "palt" 1;
   color: var(--ink);
 }
 
@@ -1895,6 +1899,182 @@ a {
   color: var(--ink);
 }
 
+/* Book 1 Dual-Cover Peeking & Toggle Gimmick (MEDIA3 §2) */
+.book-stage--switchable {
+  overflow: hidden;
+}
+
+.book-cover-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.book-cover-toggle:focus-visible {
+  outline: 2.5px solid var(--volt);
+  outline-offset: 8px;
+}
+
+.book-cover-stack {
+  position: relative;
+  display: block;
+  width: min(calc(100% - 34px), 262px);
+  aspect-ratio: 1200 / 1789;
+  margin-right: 18px;
+  margin-bottom: 10px;
+}
+
+.book-cover-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid var(--volt);
+  background: var(--ink-2);
+  overflow: hidden;
+  transform-origin: 50% 84%;
+  transition: transform 0.38s var(--ease-snap), box-shadow 0.3s var(--ease-snap), border-color 0.24s, filter 0.3s;
+}
+
+.book-cover-layer .book-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book-cover-layer__tab {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  z-index: 2;
+  writing-mode: vertical-rl;
+  padding: 8px 4px;
+  background: var(--volt);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  border-left: 1.5px solid var(--ink);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  transition: opacity 0.22s var(--ease-snap);
+}
+
+/* Default state: Current cover front, Amazon cover subtly peeking from behind */
+.book-cover-toggle:not(.is-amazon) .book-cover-layer--current {
+  z-index: 2;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  border-color: var(--volt);
+  box-shadow: 10px 12px 0 rgba(7, 11, 24, 0.66);
+  filter: brightness(1);
+}
+
+.book-cover-toggle:not(.is-amazon) .book-cover-layer--current .book-cover-layer__tab {
+  opacity: 0;
+}
+
+.book-cover-toggle:not(.is-amazon) .book-cover-layer--amazon {
+  z-index: 1;
+  border-color: rgba(242, 244, 248, 0.82);
+  box-shadow: 8px 10px 0 rgba(7, 11, 24, 0.48);
+  filter: brightness(0.92);
+  animation: coverPeek 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.book-cover-toggle:not(.is-amazon) .book-cover-layer--amazon .book-cover-layer__tab {
+  opacity: 1;
+}
+
+/* Toggled state: Amazon cover front, Current cover peeking behind */
+.book-cover-toggle.is-amazon .book-cover-layer--amazon {
+  z-index: 2;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  border-color: var(--volt);
+  box-shadow: 10px 12px 0 rgba(7, 11, 24, 0.72);
+  filter: brightness(1);
+  animation: none;
+}
+
+.book-cover-toggle.is-amazon .book-cover-layer--amazon .book-cover-layer__tab {
+  opacity: 0;
+}
+
+.book-cover-toggle.is-amazon .book-cover-layer--current {
+  z-index: 1;
+  border-color: rgba(242, 244, 248, 0.7);
+  box-shadow: 8px 10px 0 rgba(7, 11, 24, 0.45);
+  filter: brightness(0.86);
+  animation: coverPeek 5.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.book-cover-toggle.is-amazon .book-cover-layer--current .book-cover-layer__tab {
+  opacity: 1;
+  background: var(--paper);
+}
+
+/* Crisp tactile swap pulse when toggled */
+.book-cover-toggle.is-swapping:not(.is-amazon) .book-cover-layer--current,
+.book-cover-toggle.is-swapping.is-amazon .book-cover-layer--amazon {
+  animation: coverPromote 0.38s var(--ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-cover-toggle:hover .book-cover-hint {
+    background: var(--volt);
+    color: var(--ink);
+  }
+
+  .book-cover-toggle:hover:not(.is-amazon) .book-cover-layer--current,
+  .book-cover-toggle:hover.is-amazon .book-cover-layer--amazon {
+    transform: translate3d(-5px, -3px, 0) rotate(-1.2deg) scale(1);
+    box-shadow: 10px 12px 0 var(--vermilion);
+  }
+
+  .book-cover-toggle:hover:not(.is-amazon) .book-cover-layer--amazon,
+  .book-cover-toggle:hover.is-amazon .book-cover-layer--current {
+    animation: none;
+    transform: translate3d(30px, -1px, 0) rotate(5deg) scale(0.975);
+    border-color: var(--volt);
+    filter: brightness(1);
+  }
+}
+
+.book-cover-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: rgba(7, 11, 24, 0.78);
+  border: 1.5px solid var(--line-dark-strong);
+}
+
+.book-cover-pill {
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: rgba(242, 244, 248, 0.72);
+  transition: background-color 0.2s var(--ease-snap), color 0.2s;
+}
+
+.book-cover-pill.is-active {
+  background: var(--volt);
+  color: var(--ink);
+}
+
 .book-card__body {
   padding: clamp(20px, 3vw, 28px);
   display: flex;
@@ -2209,6 +2389,104 @@ a {
   gap: 8px;
 }
 
+/* Lab Video Count Telemetry Strip (MEDIA3 §3) */
+.lab-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 12px 16px;
+  background: rgba(242, 244, 248, 0.04);
+  border: 1.5px solid var(--line-dark-strong);
+  border-left: 4px solid var(--vermilion);
+}
+
+.lab-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lab-stat__label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(242, 244, 248, 0.68);
+}
+
+.lab-stat__value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+
+.lab-stat__value--volt {
+  color: var(--volt);
+}
+
+.lab-stat__unit {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(242, 244, 248, 0.84);
+}
+
+.lab-stat__asof {
+  margin-left: auto;
+  padding: 3px 8px;
+  background: rgba(11, 13, 23, 0.75);
+  border: 1px solid var(--line-dark);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(242, 244, 248, 0.76);
+}
+
+/* Published Pick Card (distinct from Upcoming) */
+.yt-published {
+  padding: 12px 14px;
+  background: rgba(94, 234, 212, 0.07);
+  border: 1.5px solid rgba(94, 234, 212, 0.36);
+  border-left: 4px solid var(--cyan);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yt-published__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yt-published-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  background: rgba(94, 234, 212, 0.16);
+  border: 1px solid rgba(94, 234, 212, 0.55);
+  color: var(--cyan);
+}
+
+.yt-published__title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--paper);
+}
+
 .yt-upcoming {
   padding: 18px;
   background: var(--ink-2);
@@ -2311,10 +2589,58 @@ a {
 }
 
 .zenn-header__intro,
-.note-header {
+.note-header__intro {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.note-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.note-header__intro {
+  flex: 1 1 360px;
+}
+
+.note-stat-badge {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 10px 16px;
+  background: rgba(216, 255, 0, 0.08);
+  border: 1.5px solid rgba(216, 255, 0, 0.58);
+  box-shadow: 4px 4px 0 rgba(216, 255, 0, 0.22);
+}
+
+.note-stat-badge__label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(242, 244, 248, 0.78);
+}
+
+.note-stat-badge__value {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--volt);
+}
+
+.note-stat-badge__asof {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(242, 244, 248, 0.68);
 }
 
 .zenn-patch {
@@ -2848,8 +3174,11 @@ a {
 .vault__sealed-title {
   margin: 10px 0 12px;
   font-family: var(--font-display-jp);
-  font-weight: 400;
-  font-size: clamp(1.45rem, 3.2vw, 2.2rem);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 3vw, 2.15rem);
+  line-height: 1.34;
+  letter-spacing: 0.005em;
+  font-feature-settings: "palt" 1;
 }
 
 .vault__sealed-sub {
@@ -2925,9 +3254,11 @@ a {
 .vault__verdict-title {
   margin: 10px 0 16px;
   font-family: var(--font-display-jp);
-  font-weight: 400;
-  font-size: clamp(1.32rem, 2.7vw, 1.95rem);
-  line-height: 1.38;
+  font-weight: 700;
+  font-size: clamp(1.28rem, 2.55vw, 1.9rem);
+  line-height: 1.42;
+  letter-spacing: 0.005em;
+  font-feature-settings: "palt" 1;
   color: var(--ink);
 }
 
@@ -3007,8 +3338,11 @@ a {
 .directory__title {
   margin: 6px 0 0;
   font-family: var(--font-display-jp);
-  font-weight: 400;
-  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  font-weight: 700;
+  font-size: clamp(1.28rem, 2.3vw, 1.8rem);
+  line-height: 1.32;
+  letter-spacing: 0.005em;
+  font-feature-settings: "palt" 1;
 }
 
 .directory__grid {
@@ -3138,6 +3472,27 @@ a {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes coverPeek {
+  0%, 26%, 76%, 100% {
+    transform: translate3d(12px, 5px, 0) rotate(1.8deg) scale(0.965);
+  }
+  44%, 56% {
+    transform: translate3d(28px, 0px, 0) rotate(4.6deg) scale(0.975);
+  }
+}
+
+@keyframes coverPromote {
+  0% {
+    transform: translate3d(24px, 4px, 0) rotate(3.6deg) scale(0.97);
+  }
+  58% {
+    transform: translate3d(-4px, -3px, 0) rotate(-0.8deg) scale(1.015);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (TABLET & MOBILE — ZERO OVERFLOW)
 ========================================================================== */
@@ -3260,6 +3615,28 @@ a {
 
   .book-cover-frame {
     box-shadow: 8px 10px 0 rgba(7, 11, 24, 0.58);
+  }
+
+  .book-cover-stack {
+    width: min(calc(100% - 36px), 238px);
+    margin-right: 16px;
+  }
+
+  .lab-stats-strip {
+    gap: 10px 16px;
+  }
+
+  .lab-stat__asof {
+    margin-left: 0;
+  }
+
+  .note-stat-badge {
+    width: 100%;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
 
   .shot-strip {
@@ -3399,5 +3776,11 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .book-cover-toggle:not(.is-amazon) .book-cover-layer--amazon,
+  .book-cover-toggle.is-amazon .book-cover-layer--current {
+    animation: none !important;
+    transform: translate3d(20px, 4px, 0) rotate(3.2deg) scale(0.965);
   }
 }

@@ -10,6 +10,41 @@
   const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
   /* ------------------------------------------------------------------------
+     UPDATABLE CHANNEL COUNTS (MEDIA3 §3 & §4)
+     ※ 仕組み研究所の本数・noteの記事数・基準日を更新する際はここを編集
+  ------------------------------------------------------------------------ */
+  const LAB_STATS = {
+    youtube: {
+      published: 5,
+      produced: 37,
+      asOf: '2026.12.02',
+    },
+    note: {
+      articles: 80,
+      asOf: '2026.12.02',
+    },
+  };
+
+  function hydrateLabStats() {
+    const bindings = {
+      'yt-published': String(LAB_STATS.youtube.published),
+      'yt-produced': String(LAB_STATS.youtube.produced),
+      'yt-asof': `${LAB_STATS.youtube.asOf}時点`,
+      'yt-summary': `公開済み ${LAB_STATS.youtube.published}本 ／ 制作済み ${LAB_STATS.youtube.produced}本`,
+      'note-articles': String(LAB_STATS.note.articles),
+      'note-asof': `${LAB_STATS.note.asOf}時点`,
+      'note-summary': `PdM連載 ／ 記事数 ${LAB_STATS.note.articles}`,
+    };
+
+    Object.entries(bindings).forEach(([key, value]) => {
+      document.querySelectorAll(`[data-stat="${key}"]`).forEach((el) => {
+        el.textContent = value;
+      });
+    });
+  }
+  hydrateLabStats();
+
+  /* ------------------------------------------------------------------------
      STATE & TELEMETRY
   ------------------------------------------------------------------------ */
   const TOTAL_SPECIMENS = 6;
@@ -789,6 +824,62 @@
     });
   }
 
+  // Book 1 dual-cover toggle (Current cover <-> Amazon registered cover with obi)
+  const book1CoverToggle = document.getElementById('book1CoverToggle');
+  const book1CoverHint = document.getElementById('book1CoverHint');
+  if (book1CoverToggle) {
+    let isAmazonCover = false;
+    let swapTimer = null;
+    const coverPills = book1CoverToggle.querySelectorAll('[data-cover-pill]');
+
+    const syncBook1Cover = (animate = false) => {
+      book1CoverToggle.classList.toggle('is-amazon', isAmazonCover);
+      book1CoverToggle.setAttribute('aria-pressed', String(isAmazonCover));
+      book1CoverToggle.setAttribute(
+        'aria-label',
+        isAmazonCover
+          ? '表紙を切り替え（現在：Amazon登録表紙／タップで現在の表紙へ戻る）'
+          : '表紙を切り替え（現在：現在の表紙／タップでAmazon登録表紙を表示）'
+      );
+
+      coverPills.forEach((pill) => {
+        const type = pill.getAttribute('data-cover-pill');
+        pill.classList.toggle('is-active', isAmazonCover ? type === 'amazon' : type === 'current');
+      });
+
+      if (book1CoverHint) {
+        book1CoverHint.textContent = isAmazonCover
+          ? 'タップで 現在の表紙 へ戻す ⇄'
+          : '表紙タップで Amazon登録表紙 へ切替 ⇄';
+      }
+
+      if (animate && !prefersReducedMotion) {
+        book1CoverToggle.classList.remove('is-swapping');
+        void book1CoverToggle.offsetWidth;
+        book1CoverToggle.classList.add('is-swapping');
+        window.clearTimeout(swapTimer);
+        swapTimer = window.setTimeout(() => {
+          book1CoverToggle.classList.remove('is-swapping');
+        }, 420);
+      }
+    };
+
+    syncBook1Cover(false);
+
+    book1CoverToggle.addEventListener('click', () => {
+      isAmazonCover = !isAmazonCover;
+      syncBook1Cover(true);
+      sfx.click();
+      markDecoded(
+        'books',
+        'books',
+        isAmazonCover
+          ? '帯付きのAmazon登録表紙に切り替えたぞ！ もう一度タップすると現在の表紙に戻る。'
+          : '現在の表紙に戻した。購入・試し読みは下のAmazonボタンからどうぞ。'
+      );
+    });
+  }
+
   document.querySelectorAll('[data-book-link]').forEach((link) => {
     link.addEventListener('click', () => {
       const bookKey = link.getAttribute('data-book-link');
@@ -921,7 +1012,11 @@
   const youtubeChannelLink = document.getElementById('youtubeChannelLink');
   if (youtubeChannelLink) {
     youtubeChannelLink.addEventListener('click', () => {
-      markDecoded('lab', 'lab', 'YouTube「仕組み研究所」チャンネルを確認。公開中サンプルと近日公開3本もチェックしてくれ。');
+      markDecoded(
+        'lab',
+        'lab',
+        `YouTube「仕組み研究所」チャンネルを確認。公開済み${LAB_STATS.youtube.published}本（制作済み${LAB_STATS.youtube.produced}本）の仕組み解説が並ぶ。`
+      );
     });
   }
 
