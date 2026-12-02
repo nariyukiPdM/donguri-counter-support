@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHIKUMI FILE // ナリユキPdM 仕組み解剖図鑑 — 秘書ヴィノの極秘潜入記録</title>
+  <meta name="description" content="業界歴16年。セキュリティ・XRのR&amp;D商品化、約2万ユーザー基盤、シリコンバレー駐在、ゼロトラスト基盤リードを経て数百万規模B2Bを担う現役PdM・ナリユキPdM。アプリ、書籍、note、Zenn、YouTube「仕組み研究所」を、秘書ヴィノの潜入記録として体感・解剖するインタラクティブ図鑑。">
+  <meta name="theme-color" content="#0B0D17">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#act-01">メインコンテンツへ移動</a>
+
+  <!-- =========================================================
+       STICKY LIVE HUD — VINO DISPATCH BAR
+  ========================================================== -->
+  <header class="hud" id="hud" aria-label="調査ステータスとナビゲーション">
+    <div class="hud__inner">
+      <div class="hud__brand">
+        <a href="#act-01" class="brand-mark" aria-label="トップへ戻る">
+          <span class="brand-mark__pulse" aria-hidden="true"></span>
+          <span class="brand-mark__code">SHIKUMI // FILE</span>
+        </a>
+        <span class="hud__act" id="hudAct" aria-live="polite">ACT 01/05</span>
+      </div>
+
+      <div class="hud__ticker" aria-live="polite" aria-atomic="true">
+        <span class="hud__speaker">VINO</span>
+        <p class="hud__message" id="hudMessage">対象：ナリユキPdM。16年キャリアの奇妙な矛盾を調査中——。</p>
+      </div>
+
+      <div class="hud__controls">
+        <button type="button" class="hud__progress" id="progressJumpBtn" aria-label="解読進捗を確認して最終報告へ移動">
+          <span class="hud__progress-label">解読</span>
+          <span class="hud__progress-count" id="hudProgressCount">0/6</span>
+          <span class="hud__leds" id="hudLeds" aria-hidden="true">
+            <span class="led"></span>
+            <span class="led"></span>
+            <span class="led"></span>
+            <span class="led"></span>
+            <span class="led"></span>
+            <span class="led"></span>
+          </span>
+        </button>
+
+        <button type="button" class="hud__btn" id="soundToggle" aria-pressed="false" title="効果音のオン・オフを切り替え">
+          <span class="hud__btn-dot" aria-hidden="true"></span>
+          <span id="soundToggleLabel">SFX: OFF</span>
+        </button>
+
+        <button type="button" class="hud__btn hud__btn--accent" id="indexOpenBtn" aria-expanded="false" aria-controls="indexDrawer">
+          INDEX
+        </button>
+      </div>
+    </div>
+    <div class="hud__scroll-track" aria-hidden="true">
+      <div class="hud__scroll-bar" id="scrollProgressBar"></div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       QUICK INDEX DRAWER (DIRECT ACCESS TO ALL ACTS & 11 LINKS)
+  ========================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="indexDrawer" aria-label="全体目次と実在リンク一覧" aria-hidden="true">
+    <div class="drawer__head">
+      <div>
+        <p class="mono-tag">QUICK JUMP // ALL ARCHIVES</p>
+        <h2 class="drawer__title">調査ファイル目次</h2>
+      </div>
+      <button type="button" class="drawer__close" id="indexCloseBtn" aria-label="目次を閉じる">CLOSE ✕</button>
+    </div>
+
+    <div class="drawer__body">
+      <div class="drawer__group">
+        <h3 class="drawer__heading">01 // 5幕の展示ルート</h3>
+        <ul class="drawer__acts">
+          <li><a href="#act-01" class="drawer-link"><span class="mono-num">ACT 01</span> 矛盾の正体・16年の軌跡</a></li>
+          <li><a href="#act-02" class="drawer-link"><span class="mono-num">ACT 02</span> 動く証拠品・3つのアプリ</a></li>
+          <li><a href="#act-03" class="drawer-link"><span class="mono-num">ACT 03</span> 二冊の書・読み分け診断</a></li>
+          <li><a href="#act-04" class="drawer-link"><span class="mono-num">ACT 04</span> 思考の送信局・4チャンネル</a></li>
+          <li><a href="#act-05" class="drawer-link"><span class="mono-num">ACT 05</span> ヴィノの最終報告（封印解除）</a></li>
+        </ul>
+      </div>
+
+      <div class="drawer__group">
+        <h3 class="drawer__heading">02 // 実在成果物・外部リンク全11件</h3>
+        <div class="drawer__links-grid">
+          <a href="https://apps.apple.com/app/id6815100082" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">APP</span>
+            <span class="ext-chip__name">どんぐりカウンター / Acorn Counter ↗</span>
+          </a>
+          <a href="https://apps.apple.com/app/id6830031017" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">APP</span>
+            <span class="ext-chip__name">Tokei ↗</span>
+          </a>
+          <a href="https://apps.apple.com/app/id6831210380" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">APP</span>
+            <span class="ext-chip__name">よるこえ ↗</span>
+          </a>
+          <a href="https://nariyukipdm.github.io/donguri-counter-support/" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">SUPPORT</span>
+            <span class="ext-chip__name">アプリ共通サポートサイト ↗</span>
+          </a>
+          <a href="https://www.amazon.co.jp/dp/B0GDVMLB5Z" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">BOOK</span>
+            <span class="ext-chip__name">魔王軍のスパイですが…（Kindle） ↗</span>
+          </a>
+          <a href="https://www.amazon.co.jp/dp/B0H8HYLT79" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">BOOK</span>
+            <span class="ext-chip__name">子育ては最強のプロダクトマネジメントである ↗</span>
+          </a>
+          <a href="https://note.com/nariyuki_pdm/n/n433c75a4693d" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">GUIDE</span>
+            <span class="ext-chip__name">書籍の読み分けガイド記事 ↗</span>
+          </a>
+          <a href="https://note.com/nariyuki_pdm" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">NOTE</span>
+            <span class="ext-chip__name">note（PdMの思考・手法の連載） ↗</span>
+          </a>
+          <a href="https://zenn.dev/nariyuki_pdm" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">ZENN</span>
+            <span class="ext-chip__name">Zenn（技術・AI実践、第4弾まで） ↗</span>
+          </a>
+          <a href="https://www.youtube.com/@shikumi_kenkyujo-t2e" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">YOUTUBE</span>
+            <span class="ext-chip__name">YouTube「仕組み研究所」 ↗</span>
+          </a>
+          <a href="https://x.com/nariyuki_PdM" target="_blank" rel="noopener noreferrer" class="ext-chip">
+            <span class="ext-chip__cat">X</span>
+            <span class="ext-chip__name">X (@nariyuki_PdM) ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- =========================================================
+         ACT 01 // COLD OPEN & THE PARADOX (OBSIDIAN + VOLT + VERMILION)
+    ========================================================== -->
+    <section class="act act--01" id="act-01" data-act="01" data-vino="対象：ナリユキPdM。16年キャリアの奇妙な矛盾を調査中——。">
+      <canvas class="hero-canvas" id="blueprintCanvas" aria-hidden="true"></canvas>
+
+      <div class="container hero__wrap">
+        <div class="dossier-bar">
+          <span class="dossier-pill dossier-pill--alert">極秘調査メモ // CASE NR-16</span>
+          <span class="dossier-meta">SUBJECT: <strong>ナリユキPdM</strong></span>
+          <span class="dossier-meta">REPORTER: <strong>秘書ヴィノ</strong>（小説の登場人物でもある）</span>
+        </div>
+
+        <div class="hero__grid">
+          <div class="hero__main">
+            <p class="hero__eyebrow">THE PARADOX // 最初の違和感</p>
+            <h1 class="hero__title">
+              <span class="hero__line">16年のR&amp;Dと米国駐在、</span>
+              <span class="hero__line">数百万規模B2Bの現役PdMが——</span>
+              <span class="hero__line hero__line--volt">なぜ今、公園のどんぐりを</span>
+              <span class="hero__line hero__line--volt">数えるアプリを作っているのか？</span>
+            </h1>
+
+            <p class="hero__lead">
+              セキュリティR&amp;Dから始まり、スマートグラス・VRの商品化、約2万ユーザー基盤の立ち上げ、シリコンバレー駐在での顧客PoC、ゼロトラスト基盤のプロジェクトリードを経て、現在は数百万規模のサービスでB2Bを担う現役プロダクトマネージャー。
+              ……にもかかわらず、彼の周辺を洗うと出てくるのは<strong>「どんぐり」「残り時間を見える化する時計」「耳元の声」「魔王軍のスパイ小説」「子育て論」「仕組み研究所」</strong>。
+              肩書きだけでは説明がつかないこの男の正体を、5つの展示室で解剖する。
+            </p>
+
+            <div class="hero__actions">
+              <a href="#act-02" class="btn btn--volt">
+                <span>動く証拠品（3つのアプリ）を検証する</span>
+                <span class="btn__arrow" aria-hidden="true">↓</span>
+              </a>
+              <button type="button" class="btn btn--ghost" id="heroIndexBtn">
+                全成果物リンク一覧を開く
+              </button>
+            </div>
+          </div>
+
+          <!-- Vino Field Dossier Card -->
+          <aside class="vino-card" aria-label="秘書ヴィノからの導入メモ">
+            <div class="vino-card__top">
+              <div class="vino-emblem" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+                  <rect x="2" y="2" width="60" height="60" stroke="#D8FF00" stroke-width="2"/>
+                  <circle cx="32" cy="28" r="13" stroke="#F2F4F8" stroke-width="2"/>
+                  <circle cx="32" cy="28" r="5" fill="#FF3B1D"/>
+                  <path d="M12 52C16 43 23 40 32 40C41 40 48 43 52 52" stroke="#D8FF00" stroke-width="2"/>
+                  <line x1="45" y1="28" x2="58" y2="28" stroke="#D8FF00" stroke-width="2"/>
+                  <line x1="6" y1="28" x2="19" y2="28" stroke="#D8FF00" stroke-width="2"/>
+                </svg>
+              </div>
+              <div>
+                <span class="mono-tag mono-tag--volt">FIELD DISPATCH // 00</span>
+                <h2 class="vino-card__name">秘書ヴィノの潜入記録</h2>
+              </div>
+            </div>
+
+            <blockquote class="vino-card__quote">
+              「これは履歴書じゃない。<strong>“人が思わず動いてしまう仕組み”</strong>を量産する男の解剖図鑑だ。ページ内の装置に触れるたびに、調査ログが1つずつ解読される。まずは下の経歴ブループリントから調べてみてくれ。」
+            </blockquote>
+
+            <div class="vino-card__facts">
+              <div class="fact-chip">
+                <span class="fact-chip__label">CAREER</span>
+                <span class="fact-chip__val">業界歴16年（R&amp;D〜）</span>
+              </div>
+              <div class="fact-chip">
+                <span class="fact-chip__label">GLOBAL</span>
+                <span class="fact-chip__val">米国駐在 2018–2020</span>
+              </div>
+              <div class="fact-chip">
+                <span class="fact-chip__label">NOW</span>
+                <span class="fact-chip__val">数百万規模 B2B PdM</span>
+              </div>
+              <div class="fact-chip">
+                <span class="fact-chip__label">PATTERN</span>
+                <span class="fact-chip__val">調査→PoC→商品化</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- SPECIMEN 01: INTERACTIVE 16-YEAR CAREER BLUEPRINT -->
+        <div class="blueprint-box" id="specimen-career" data-specimen="career">
+          <div class="blueprint-box__header">
+            <div>
+              <span class="mono-tag mono-tag--volt">SPECIMEN 01 // INTERACTIVE SCHEMATIC</span>
+              <h2 class="blueprint-box__title">16年の軌跡ブループリント — 4つの地層をタップして分解</h2>
+            </div>
+            <span class="stamp stamp--dark" data-stamp="career">UNINSPECTED</span>
+          </div>
+
+          <div class="career-nodes" role="tablist" aria-label="ナリユキPdMの経歴地層">
+            <button type="button" class="career-node is-active" role="tab" aria-selected="true" data-career="rd">
+              <span class="career-node__num">01 // 2009–</span>
+              <span class="career-node__title">セキュリティ＆XR R&amp;D</span>
+              <span class="career-node__sub">3年R&amp;D・商品化（数千万円〜数億円）</span>
+            </button>
+            <button type="button" class="career-node" role="tab" aria-selected="false" data-career="us">
+              <span class="career-node__num">02 // GLOBAL</span>
+              <span class="career-node__title">2万基盤＆米国駐在</span>
+              <span class="career-node__sub">海外発表2回・シリコンバレー駐在</span>
+            </button>
+            <button type="button" class="career-node" role="tab" aria-selected="false" data-career="zt">
+              <span class="career-node__num">03 // 2020–</span>
+              <span class="career-node__title">ゼロトラスト基盤PL</span>
+              <span class="career-node__sub">約20名リード・海外2リージョン</span>
+            </button>
+            <button type="button" class="career-node" role="tab" aria-selected="false" data-career="now">
+              <span class="career-node__num">04 // NOW</span>
+              <span class="career-node__title">数百万規模 B2B PdM</span>
+              <span class="career-node__sub">現役PdM ＆ 仕組みの越境実験</span>
+            </button>
+          </div>
+
+          <div class="career-readout" id="careerReadout" role="tabpanel" aria-live="polite">
+            <div class="career-readout__code" id="careerCode">LAYER 01 // 2009– R&amp;D &amp; COMMERCIALIZATION</div>
+            <h3 class="career-readout__heading" id="careerHeading">セキュリティR&amp;Dから、スマートグラス・VRの商品化まで</h3>
+            <p class="career-readout__body" id="careerBody">
+              2009年に大阪大学大学院 情報科学研究科を修了後、大手システムインテグレータのR&amp;Dへ。技術の検証で終わらせず、プロトタイプから事業化・売上貢献まで一貫してリードする原型をこの現場で築いた。
+            </p>
+            <ul class="career-readout__points" id="careerPoints">
+              <li><strong>セキュリティR&amp;D（3年）</strong>：情報セキュリティスペシャリスト資格を取得し、Webアプリ／モバイルセキュリティの研究開発を担当。</li>
+              <li><strong>スマートグラス遠隔作業支援システム</strong>：R&amp;Dをリードしグループ内へ提供・商品化。<strong>売上数千万円規模</strong>へ立ち上げ。</li>
+              <li><strong>VR会議システム＆AR/VRグローバルR&amp;D</strong>：大学との共同研究でVR会議システム開発をリードし、国内外への技術提供で<strong>数億円規模の売上に貢献</strong>。海外拠点との共同プロトタイプ実装も牽引。</li>
+            </ul>
+            <p class="career-readout__vino" id="careerVino">
+              <strong>ヴィノの所見：</strong>「まずはこの地層を押さえておけ。机上の空論ではなく、研究を商品化と売上まで持っていったのが土台だ。他のタブも押して4層すべて繋げてみてくれ。」
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cliffhanger Bridge 01 -> 02 -->
+      <div class="bridge bridge--dark-to-light">
+        <div class="container bridge__inner">
+          <div class="bridge__thread" aria-hidden="true"></div>
+          <div class="bridge__content">
+            <span class="bridge__tag">VINO'S CLIFFHANGER // 01 → 02</span>
+            <p class="bridge__text">
+              「R&amp;Dの商品化からシリコンバレー駐在、約20名を率いた海外展開基盤、そして数百万規模B2Bの現役PdMまで——経歴だけ見れば重厚な技術・事業リーダーだ。だが彼の本当の武器は肩書きじゃない。<strong>“人が直感で動ける仕組み”</strong>を設計する力にある。最初の証拠が3つ、App Storeに落ちている——指で触れて検証しよう。」
+            </p>
+          </div>
+          <a href="#act-02" class="bridge__jump" aria-label="ACT 02 へ進む">NEXT ACT ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT 02 // LIVE SPECIMENS: THE 3 APPS (DRAFTING WHITE + INK + COBALT + VERMILION)
+    ========================================================== -->
+    <section class="act act--02" id="act-02" data-act="02" data-vino="ACT 02 到着。3つのiOSアプリの仕組みを、実際に動かして確かめてくれ。">
+      <div class="container">
+        <header class="act-header act-header--light">
+          <div class="act-header__num" aria-hidden="true">02</div>
+          <div class="act-header__text">
+            <p class="mono-tag mono-tag--cobalt">ACT 02 // LIVE SPECIMENS — 3 IOS APPS</p>
+            <h2 class="act-header__title">動く証拠品：説教ではなく「仕組み」で解いた3つのアプリ</h2>
+            <p class="act-header__desc">
+              日常のちょっとした摩擦を、気合いや我慢ではなくプロダクトの設計でほどく。各展示には仕組みの核心を体感できる<strong>Webミニデモ</strong>を内蔵した。実際にタップして構造を確かめてほしい。
+            </p>
+          </div>
+        </header>
+
+        <!-- SPECIMEN 02: どんぐりカウンター / Acorn Counter -->
+        <article class="specimen specimen--acorn" id="specimen-acorn" data-specimen="acorn">
+          <div class="specimen__info">
+            <div class="specimen__meta-row">
+              <span class="mono-tag mono-tag--ink">SPECIMEN 02 // IOS APP</span>
+              <span class="stamp stamp--light" data-stamp="acorn">UNINSPECTED</span>
+            </div>
+
+            <h3 class="specimen__title">どんぐりカウンター <span class="specimen__sub">/ Acorn Counter</span></h3>
+
+            <div class="friction-box">
+              <span class="friction-box__label">解いた摩擦</span>
+              <p class="friction-box__text">子どもが公園で拾ったどんぐりを、そのまま家へ持ち帰ってしまう問題。</p>
+            </div>
+
+            <p class="specimen__fact">
+              子どもがどんぐりを持ち帰るのを止めるために作ったアプリ。拾ったら数えて記録し、元の場所に戻させる。
+            </p>
+
+            <div class="mechanism-note">
+              <span class="mechanism-note__label">仕組みの視点（ヴィノ解剖メモ）</span>
+              <p>
+                「持って帰っちゃダメ」と取り上げると反発が起きる。そこで<strong>「拾う → 数える → 記録する」</strong>という納得の完了体験を先に用意し、満足してから元の場所へ返せる行動動線に変えている。
+              </p>
+            </div>
+
+            <div class="specimen__cta-row">
+              <a href="https://apps.apple.com/app/id6815100082" target="_blank" rel="noopener noreferrer" class="btn btn--vermilion">
+                <span>App Store で「どんぐりカウンター」を見る</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Playable Toy: Acorn Counter -->
+          <div class="toy-stage toy-stage--acorn" aria-label="どんぐりカウンター 体験ミニデモ">
+            <div class="toy-stage__head">
+              <span class="toy-badge">WEB MECHANISM DEMO</span>
+              <span class="toy-status" id="acornStatus">公園で拾ってみよう</span>
+            </div>
+
+            <div class="acorn-readout">
+              <div class="acorn-meter">
+                <span class="acorn-meter__label">PICKED NOW</span>
+                <span class="acorn-meter__val" id="acornCount">00</span>
+              </div>
+              <div class="acorn-meter acorn-meter--returned">
+                <span class="acorn-meter__label">RETURNED LOG</span>
+                <span class="acorn-meter__val" id="acornReturned">00</span>
+              </div>
+            </div>
+
+            <div class="acorn-tray" id="acornTray" aria-live="polite">
+              <p class="acorn-tray__placeholder" id="acornPlaceholder">下のボタンでどんぐりを拾うと、ここに貯まります</p>
+            </div>
+
+            <div class="acorn-controls">
+              <button type="button" class="toy-btn toy-btn--primary" id="acornPickBtn">
+                <span class="toy-btn__plus" aria-hidden="true">+1</span>
+                <span>どんぐりを拾う</span>
+              </button>
+              <button type="button" class="toy-btn toy-btn--return" id="acornReturnBtn" disabled>
+                <span>記録して元の場所へ戻す ↺</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- SPECIMEN 03: Tokei -->
+        <article class="specimen specimen--tokei" id="specimen-tokei" data-specimen="tokei">
+          <!-- Playable Toy: Visual Remaining-Time Clock -->
+          <div class="toy-stage toy-stage--tokei" id="tokeiStage" aria-label="Tokei 残り時間の量感デモ">
+            <div class="toy-stage__head">
+              <span class="toy-badge">WEB MECHANISM DEMO</span>
+              <span class="toy-status" id="tokeiStatus">文字盤をドラッグして“残りの量感”を体感</span>
+            </div>
+
+            <div class="tokei-mode-switch" role="group" aria-label="表示モードの比較切替">
+              <button type="button" class="tokei-mode-btn is-active" data-tokei-mode="volume" aria-pressed="true">
+                量感で見える化（Tokei）
+              </button>
+              <button type="button" class="tokei-mode-btn" data-tokei-mode="digital" aria-pressed="false">
+                数字・針だけで見る（比較）
+              </button>
+            </div>
+
+            <div class="tokei-compare" aria-live="polite">
+              <div class="tokei-meter tokei-meter--digital">
+                <span class="tokei-meter__label">従来の数字・タイマー</span>
+                <span class="tokei-meter__val" id="tokeiDigitalVal">20:00</span>
+                <span class="tokei-meter__hint">数字が読めても量感が湧かない</span>
+              </div>
+              <div class="tokei-meter tokei-meter--volume">
+                <span class="tokei-meter__label">Tokei の量感</span>
+                <span class="tokei-meter__feel" id="tokeiFeelVal">だいたい 1/3</span>
+                <span class="tokei-meter__bar" aria-hidden="true">
+                  <span class="tokei-meter__fill" id="tokeiFeelFill" style="width: 33.3%;"></span>
+                </span>
+                <span class="tokei-meter__hint" id="tokeiFeelHint">色の広さで一目で直感把握</span>
+              </div>
+            </div>
+
+            <div class="clock-wrap">
+              <svg class="clock-svg" id="tokeiSvg" viewBox="0 0 240 240" role="slider" tabindex="0" aria-label="残り時間の視覚タイマー" aria-valuemin="1" aria-valuemax="60" aria-valuenow="20">
+                <circle cx="120" cy="120" r="108" fill="#F2F4F8" stroke="#0B0D17" stroke-width="3"/>
+                <g id="tokeiTicks" aria-hidden="true"></g>
+                <!-- Remaining time wedge (volume mode) -->
+                <path id="tokeiWedge" class="tokei-wedge" d="" fill="#FF3B1D"/>
+                <!-- Traditional clock hand (digital/needle compare mode) -->
+                <line id="tokeiHand" class="tokei-hand" x1="120" y1="120" x2="120" y2="34" stroke="#0B0D17" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="120" cy="120" r="32" fill="#0B0D17"/>
+                <text x="120" y="117" text-anchor="middle" fill="#D8FF00" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" id="tokeiMinText">20分</text>
+                <text x="120" y="133" text-anchor="middle" fill="#F2F4F8" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1" id="tokeiSubText">量感表示</text>
+                <!-- Interactive handle -->
+                <circle id="tokeiHandle" cx="120" cy="24" r="9" fill="#D8FF00" stroke="#0B0D17" stroke-width="2.5"/>
+              </svg>
+            </div>
+
+            <div class="clock-controls">
+              <div class="clock-presets" role="group" aria-label="時間プリセット">
+                <button type="button" class="preset-btn" data-min="5">5分</button>
+                <button type="button" class="preset-btn" data-min="15">15分</button>
+                <button type="button" class="preset-btn is-active" data-min="20">20分</button>
+                <button type="button" class="preset-btn" data-min="35">35分</button>
+              </div>
+              <button type="button" class="toy-btn toy-btn--dark" id="tokeiPlayBtn" aria-pressed="false">
+                ▶ 早送りで「残りの量感」が減る様子を見る
+              </button>
+            </div>
+          </div>
+
+          <div class="specimen__info">
+            <div class="specimen__meta-row">
+              <span class="mono-tag mono-tag--ink">SPECIMEN 03 // IOS APP</span>
+              <span class="stamp stamp--light" data-stamp="tokei">UNINSPECTED</span>
+            </div>
+
+            <h3 class="specimen__title">Tokei</h3>
+
+            <div class="friction-box">
+              <span class="friction-box__label">解いた摩擦</span>
+              <p class="friction-box__text">親が「あと何分で食べるの？」と聞いても、子どもは時計やタイマーを見ても残り時間を直感的に把握できない問題。</p>
+            </div>
+
+            <p class="specimen__fact">
+              その見えない残り時間を、数字や針ではなく、子どもが直感で分かる形に見える化するアプリ。
+            </p>
+
+            <div class="mechanism-note">
+              <span class="mechanism-note__label">仕組みの視点（ヴィノ解剖メモ）</span>
+              <p>
+                親が「あと何分で食べるの？」と問いかけても、時計の針やタイマーの数字だけでは子どもに<strong>「あとどれくらい残っているか」の量感</strong>が湧かない。数字が読めても、時間の“かたまり”は見えないからだ。そこでTokeiは残り時間を直感で掴める形に置き換えた。デモの切替ボタンで「数字・針だけ」と「量感」の差を比べてみてくれ。
+              </p>
+            </div>
+
+            <div class="specimen__cta-row">
+              <a href="https://apps.apple.com/app/id6830031017" target="_blank" rel="noopener noreferrer" class="btn btn--cobalt">
+                <span>App Store で「Tokei」を見る</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- SPECIMEN 04: よるこえ (NOCTURNAL MONOLITH) -->
+        <article class="specimen specimen--yorukoe" id="specimen-yorukoe" data-specimen="yorukoe">
+          <div class="specimen__info">
+            <div class="specimen__meta-row">
+              <span class="mono-tag mono-tag--cyan">SPECIMEN 04 // NIGHT IOS APP</span>
+              <span class="stamp stamp--night" data-stamp="yorukoe">UNINSPECTED</span>
+            </div>
+
+            <h3 class="specimen__title specimen__title--night">よるこえ</h3>
+
+            <div class="friction-box friction-box--night">
+              <span class="friction-box__label">静寂への転換</span>
+              <p class="friction-box__text">昼の騒がしさとは真逆の、夜の時間に寄り添うプロダクト。</p>
+            </div>
+
+            <p class="specimen__fact specimen__fact--night">
+              耳元でそっと寄り添う声のアプリ。
+            </p>
+
+            <div class="mechanism-note mechanism-note--night">
+              <span class="mechanism-note__label">仕組みの視点（ヴィノ解剖メモ）</span>
+              <p>
+                行動を促すための昼の仕組みから一転し、ここでは押しつけず、ただそっと隣にいる気配を設計している。右の夜間キャンバスに触れると、柔らかな波紋が広がる（SFXをONにすると静かな倍音が響く）。
+              </p>
+            </div>
+
+            <div class="specimen__cta-row">
+              <a href="https://apps.apple.com/app/id6831210380" target="_blank" rel="noopener noreferrer" class="btn btn--cyan">
+                <span>App Store で「よるこえ」を見る</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="toy-stage toy-stage--yorukoe" aria-label="よるこえ 夜間波紋デモ">
+            <div class="toy-stage__head toy-stage__head--night">
+              <span class="toy-badge toy-badge--night">TOUCH WAVE DEMO</span>
+              <span class="toy-status toy-status--night" id="yorukoeStatus">画面に触れて波紋を広げる</span>
+            </div>
+
+            <div class="yorukoe-canvas-wrap">
+              <canvas id="yorukoeCanvas" class="yorukoe-canvas" aria-label="タッチすると波紋が広がる夜間波形キャンバス"></canvas>
+              <button type="button" class="yorukoe-pulse-btn" id="yorukoePulseBtn">
+                そっと波紋を送る
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Common Support Site Rail -->
+        <div class="support-rail">
+          <div class="support-rail__left">
+            <span class="mono-tag mono-tag--ink">COMMON SUPPORT DECK</span>
+            <p class="support-rail__text">上記アプリの共通サポート情報・ご案内はこちらの専用サイトに集約されている。</p>
+          </div>
+          <a href="https://nariyukipdm.github.io/donguri-counter-support/" target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark">
+            <span>アプリ共通サポートサイト ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Cliffhanger Bridge 02 -> 03 -->
+      <div class="bridge bridge--light-to-cobalt">
+        <div class="container bridge__inner">
+          <div class="bridge__thread bridge__thread--cobalt" aria-hidden="true"></div>
+          <div class="bridge__content">
+            <span class="bridge__tag bridge__tag--volt">VINO'S CLIFFHANGER // 02 → 03</span>
+            <p class="bridge__text">
+              「ちょっと待ってくれ。家庭の問題をアプリで解くこの男——本まで2冊書いている。しかも1冊は<strong>『魔王軍のスパイ（つまり私だ）』の物語</strong>、もう1冊は<strong>『子育て論』</strong>。真逆に見える2冊の奥に、同じ設計図が隠れていた——。」
+            </p>
+          </div>
+          <a href="#act-03" class="bridge__jump bridge__jump--volt" aria-label="ACT 03 へ進む">NEXT ACT ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT 03 // THE TWO BOOKS & READING-ROUTE SWITCHER (KLEIN COBALT)
+    ========================================================== -->
+    <section class="act act--03" id="act-03" data-act="03" data-vino="ACT 03 突入。私（ヴィノ）が登場する小説と、子育て×PdMの書。どっちから読む？">
+      <div class="container">
+        <header class="act-header act-header--cobalt">
+          <div class="act-header__num" aria-hidden="true">03</div>
+          <div class="act-header__text">
+            <p class="mono-tag mono-tag--volt">ACT 03 // TWO BOOKS — KINDLE ¥800 / UNLIMITED</p>
+            <h2 class="act-header__title">二冊の書：物語で毒されるか、日常を解剖するか</h2>
+            <p class="act-header__desc">
+              アプローチはまったく違う2冊。しかしどちらも根底にあるのは「プロダクトマネジメントを机上の学問に終わらせない」視点だ。下の診断スイッチで、今の気分に合う入口を確かめられる。
+            </p>
+          </div>
+        </header>
+
+        <!-- SPECIMEN 05: INTERACTIVE READING-ROUTE SWITCHER -->
+        <div class="route-bar" id="specimen-books" data-specimen="books">
+          <div class="route-bar__top">
+            <div>
+              <span class="mono-tag mono-tag--volt">SPECIMEN 05 // READING ROUTE SWITCH</span>
+              <p class="route-bar__question">今のあなたが惹かれるのはどっちの切り口？</p>
+            </div>
+            <span class="stamp stamp--cobalt" data-stamp="books">UNINSPECTED</span>
+          </div>
+
+          <div class="route-switches" role="group" aria-label="2冊の読み分け診断スイッチ">
+            <button type="button" class="route-btn is-active" data-route="both">
+              <span class="route-btn__code">MODE 00</span>
+              <span class="route-btn__label">2冊を並べて比較する</span>
+            </button>
+            <button type="button" class="route-btn" data-route="spy">
+              <span class="route-btn__code">MODE 01</span>
+              <span class="route-btn__label">物語に引き込まれながらPdMを学びたい</span>
+            </button>
+            <button type="button" class="route-btn" data-route="parenting">
+              <span class="route-btn__code">MODE 02</span>
+              <span class="route-btn__label">子育て・日常の難題をPdMの眼で捉えたい</span>
+            </button>
+          </div>
+
+          <div class="route-bar__guide">
+            <p id="routeVerdict">スイッチを切り替えると、該当する書籍が強調されます。本人による詳しい比較ガイドもnoteで公開中。</p>
+            <a href="https://note.com/nariyuki_pdm/n/n433c75a4693d" target="_blank" rel="noopener noreferrer" class="btn btn--volt btn--sm">
+              <span>書籍の読み分けガイド記事を読む (note) ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- TWO BOOKS SPLIT EXHIBITION -->
+        <div class="books-grid" id="booksGrid">
+          <!-- BOOK A: 魔王軍のスパイ -->
+          <article class="book-card" data-book="spy">
+            <div class="book-stage">
+              <div class="book-cover book-cover--spy" data-tilt>
+                <div class="book-cover__spine" aria-hidden="true"></div>
+                <div class="book-cover__face">
+                  <div class="book-cover__top">
+                    <span class="cover-tag cover-tag--volt">STORY × PDM</span>
+                    <span class="cover-stamp">秘</span>
+                  </div>
+                  <div class="book-cover__title-wrap">
+                    <p class="cover-kicker">秘書ヴィノ登場</p>
+                    <h3 class="cover-title">
+                      魔王軍のスパイですが、転生PdMのプロダクト・ビジョンに毒されて、人類を救うプロダクトをリリースしそうです
+                    </h3>
+                  </div>
+                  <div class="book-cover__obi book-cover__obi--vermilion">
+                    <span>KINDLE ¥800</span>
+                    <span>UNLIMITED 対象</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="book-card__body">
+              <div class="book-badges">
+                <span class="book-badge">Kindle ¥800</span>
+                <span class="book-badge book-badge--volt">Kindle Unlimited 対象</span>
+              </div>
+              <h3 class="book-card__title">
+                『魔王軍のスパイですが、転生PdMのプロダクト・ビジョンに毒されて、人類を救うプロダクトをリリースしそうです』
+              </h3>
+              <p class="book-card__desc">
+                秘書ヴィノが登場する物語で学ぶプロダクトマネジメント。敵陣営のスパイという立場から、ビジョンや開発のリアルに巻き込まれていくストーリー構造で、フレームワークの暗記では掴めないPdMの面白さを追体験できる。
+              </p>
+
+              <button type="button" class="peek-btn" data-peek="spy" aria-expanded="false" aria-controls="peek-spy">
+                <span>秘書ヴィノの欄外メモを覗く</span>
+                <span class="peek-btn__icon" aria-hidden="true">+</span>
+              </button>
+              <div class="peek-panel" id="peek-spy" hidden>
+                <p>
+                  <strong>[VINO'S MARGIN NOTE]</strong> 「念のため言っておくが、私は魔王軍の忠実なスパイとして潜入しただけだ。ビジョンに毒されて人類側を助けたくなるなんて、想定外のバグに決まっている……だろう？」
+                </p>
+              </div>
+
+              <div class="book-card__cta">
+                <a href="https://www.amazon.co.jp/dp/B0GDVMLB5Z" target="_blank" rel="noopener noreferrer" class="btn btn--volt btn--full">
+                  <span>Amazon Kindle で詳細を見る ↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- BOOK B: 子育ては最強のプロダクトマネジメントである -->
+          <article class="book-card" data-book="parenting">
+            <div class="book-stage">
+              <div class="book-cover book-cover--parenting" data-tilt>
+                <div class="book-cover__spine book-cover__spine--light" aria-hidden="true"></div>
+                <div class="book-cover__face book-cover__face--light">
+                  <div class="book-cover__top">
+                    <span class="cover-tag cover-tag--cobalt">LIFE × PDM</span>
+                    <span class="cover-grid-mark" aria-hidden="true">⊞</span>
+                  </div>
+                  <div class="book-cover__title-wrap">
+                    <p class="cover-kicker cover-kicker--dark">REAL FIELD PDM</p>
+                    <h3 class="cover-title cover-title--dark">
+                      子育ては最強のプロダクトマネジメントである
+                    </h3>
+                  </div>
+                  <div class="book-cover__obi book-cover__obi--ink">
+                    <span>KINDLE ¥800</span>
+                    <span>UNLIMITED 対象</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="book-card__body">
+              <div class="book-badges">
+                <span class="book-badge">Kindle ¥800</span>
+                <span class="book-badge book-badge--volt">Kindle Unlimited 対象</span>
+              </div>
+              <h3 class="book-card__title">
+                『子育ては最強のプロダクトマネジメントである』
+              </h3>
+              <p class="book-card__desc">
+                ACT 02 で見た「どんぐりカウンター」や「Tokei」を生んだ思考の源泉に迫る一冊。思い通りにいかない日常の現場と、プロダクトマネジメントの本質を真正面から接続する。
+              </p>
+
+              <button type="button" class="peek-btn" data-peek="parenting" aria-expanded="false" aria-controls="peek-parenting">
+                <span>ヴィノの構造メモを覗く</span>
+                <span class="peek-btn__icon" aria-hidden="true">+</span>
+              </button>
+              <div class="peek-panel" id="peek-parenting" hidden>
+                <p>
+                  <strong>[VINO'S MARGIN NOTE]</strong> 「なるほどな……。要求は曖昧、制約は厳しい、待ったなし。そういう毎日の中で磨いた観察眼が、B2Bの現場でもアプリ開発でも効いているわけか。繋がってしまった。」
+                </p>
+              </div>
+
+              <div class="book-card__cta">
+                <a href="https://www.amazon.co.jp/dp/B0H8HYLT79" target="_blank" rel="noopener noreferrer" class="btn btn--white btn--full">
+                  <span>Amazon Kindle で詳細を見る ↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Cliffhanger Bridge 03 -> 04 -->
+      <div class="bridge bridge--cobalt-to-graphite">
+        <div class="container bridge__inner">
+          <div class="bridge__thread bridge__thread--volt" aria-hidden="true"></div>
+          <div class="bridge__content">
+            <span class="bridge__tag bridge__tag--volt">VINO'S CLIFFHANGER // 03 → 04</span>
+            <p class="bridge__text">
+              「アプリと2冊の本だけじゃなかった。この男、頭の中のソースコードまで外に発信し続けている——<strong>短い動画、技術とAIの実践記事、思考の連載、そしてリアルタイムのX</strong>。4つの周波数を傍受した。」
+            </p>
+          </div>
+          <a href="#act-04" class="bridge__jump bridge__jump--volt" aria-label="ACT 04 へ進む">NEXT ACT ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT 04 // SIGNAL LAB: YOUTUBE, ZENN, NOTE, X (GRAPHITE)
+    ========================================================== -->
+    <section class="act act--04" id="act-04" data-act="04" data-vino="ACT 04 傍受成功。動画・技術・思考・X——4つの発信周波数を切り替えて確認してくれ。">
+      <div class="container">
+        <header class="act-header act-header--dark">
+          <div class="act-header__num" aria-hidden="true">04</div>
+          <div class="act-header__text">
+            <p class="mono-tag mono-tag--volt">ACT 04 // SIGNAL LAB — 4 OUTPUT CHANNELS</p>
+            <h2 class="act-header__title">思考の送信局：4つの周波数で公開される「仕組み」</h2>
+            <p class="act-header__desc">
+              映像で解き、技術で検証し、文章で掘り下げ、日々つぶやく。ナリユキPdMの思考が現在進行形で流れている4つの発信基地。
+            </p>
+          </div>
+        </header>
+
+        <!-- SPECIMEN 06: SIGNAL TUNER BAR -->
+        <div class="tuner-bar" id="specimen-lab" data-specimen="lab">
+          <div class="tuner-bar__left">
+            <div class="tuner-bar__meta">
+              <span class="mono-tag mono-tag--volt">SPECIMEN 06 // SIGNAL TUNER</span>
+              <span class="stamp stamp--dark" data-stamp="lab">UNINSPECTED</span>
+            </div>
+            <div class="tuner-tabs" role="group" aria-label="チャンネル周波数フィルタ">
+              <button type="button" class="tuner-tab is-active" data-channel="all">ALL 4CH</button>
+              <button type="button" class="tuner-tab" data-channel="youtube">CH.01 仕組み研究所</button>
+              <button type="button" class="tuner-tab" data-channel="zenn">CH.02 Zenn</button>
+              <button type="button" class="tuner-tab" data-channel="note">CH.03 note</button>
+              <button type="button" class="tuner-tab" data-channel="x">CH.04 X</button>
+            </div>
+          </div>
+
+          <div class="tuner-scope" aria-hidden="true">
+            <canvas id="scopeCanvas" class="scope-canvas"></canvas>
+            <span class="tuner-scope__label" id="scopeLabel">FREQ // ALL SIGNALS LOCKED</span>
+          </div>
+        </div>
+
+        <!-- 4 CHANNELS GRID -->
+        <div class="channels-grid" id="channelsGrid">
+          <!-- CH 01: YouTube 仕組み研究所 -->
+          <article class="channel-card channel-card--youtube" data-ch="youtube">
+            <div class="channel-card__head">
+              <span class="channel-code channel-code--vermilion">CH.01 // YOUTUBE</span>
+              <div class="gear-speed" role="group" aria-label="歯車の回転速度切替">
+                <button type="button" class="speed-pill" data-speed="slow">解剖</button>
+                <button type="button" class="speed-pill is-active" data-speed="normal">1×</button>
+                <button type="button" class="speed-pill" data-speed="fast">2×</button>
+              </div>
+            </div>
+
+            <div class="channel-card__split">
+              <div>
+                <h3 class="channel-card__title">YouTube「仕組み研究所」</h3>
+                <p class="channel-card__desc">
+                  短い動画で仕組みを解くチャンネル。複雑な現象やプロダクトのからくりを、テンポよく構造に分解して届ける実験室。
+                </p>
+                <a href="https://www.youtube.com/@shikumi_kenkyujo-t2e" target="_blank" rel="noopener noreferrer" class="btn btn--vermilion">
+                  <span>YouTube「仕組み研究所」を開く ↗</span>
+                </a>
+              </div>
+
+              <!-- Live SVG Kinetic Mechanism -->
+              <div class="gear-stage" id="gearStage" data-speed="normal" aria-hidden="true">
+                <svg viewBox="0 0 180 140" class="gear-svg">
+                  <g class="gear gear--a" transform="translate(62 72)">
+                    <circle r="34" fill="none" stroke="#D8FF00" stroke-width="2.5" stroke-dasharray="10 6"/>
+                    <circle r="22" fill="none" stroke="#F2F4F8" stroke-width="1.5"/>
+                    <circle r="6" fill="#FF3B1D"/>
+                    <line x1="-22" y1="0" x2="22" y2="0" stroke="#D8FF00" stroke-width="1.5"/>
+                    <line x1="0" y1="-22" x2="0" y2="22" stroke="#D8FF00" stroke-width="1.5"/>
+                  </g>
+                  <g class="gear gear--b" transform="translate(124 54)">
+                    <circle r="24" fill="none" stroke="#FF3B1D" stroke-width="2.5" stroke-dasharray="8 5"/>
+                    <circle r="12" fill="none" stroke="#F2F4F8" stroke-width="1.5"/>
+                    <circle r="4" fill="#D8FF00"/>
+                  </g>
+                  <g class="gear gear--c" transform="translate(116 106)">
+                    <circle r="18" fill="none" stroke="#5EEAD4" stroke-width="2" stroke-dasharray="6 4"/>
+                    <circle r="5" fill="#F2F4F8"/>
+                  </g>
+                </svg>
+                <span class="gear-stage__cap">MECHANISM VISUALIZER</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CH 02: Zenn -->
+          <article class="channel-card channel-card--zenn" data-ch="zenn">
+            <div class="channel-card__head">
+              <span class="channel-code channel-code--cyan">CH.02 // ZENN</span>
+              <span class="channel-tag">第4弾まで公開</span>
+            </div>
+
+            <h3 class="channel-card__title">Zenn（技術・AI実践）</h3>
+            <p class="channel-card__desc">
+              技術・AI実践の記事を第4弾まで公開。R&amp;D出身の現役PdMが、実際に手を動かしながら検証した実践知のログ。
+            </p>
+
+            <!-- Interactive 4-Step Patch Bay -->
+            <div class="zenn-rack" role="group" aria-label="Zenn公開済み第1弾から第4弾のインジケータ">
+              <button type="button" class="zenn-slot is-lit" data-slot="1">
+                <span class="zenn-slot__led"></span>
+                <span class="zenn-slot__num">第1弾</span>
+                <span class="zenn-slot__st">PUB</span>
+              </button>
+              <button type="button" class="zenn-slot is-lit" data-slot="2">
+                <span class="zenn-slot__led"></span>
+                <span class="zenn-slot__num">第2弾</span>
+                <span class="zenn-slot__st">PUB</span>
+              </button>
+              <button type="button" class="zenn-slot is-lit" data-slot="3">
+                <span class="zenn-slot__led"></span>
+                <span class="zenn-slot__num">第3弾</span>
+                <span class="zenn-slot__st">PUB</span>
+              </button>
+              <button type="button" class="zenn-slot is-lit is-selected" data-slot="4">
+                <span class="zenn-slot__led"></span>
+                <span class="zenn-slot__num">第4弾</span>
+                <span class="zenn-slot__st">LATEST</span>
+              </button>
+            </div>
+            <p class="zenn-readout" id="zennReadout">LOG // 第4弾まで公開中 — タップで各スロットを確認し、Zenn本体で記事を読む。</p>
+
+            <a href="https://zenn.dev/nariyuki_pdm" target="_blank" rel="noopener noreferrer" class="btn btn--cyan btn--full">
+              <span>Zenn の記事一覧を見る ↗</span>
+            </a>
+          </article>
+
+          <!-- CH 03: note -->
+          <article class="channel-card channel-card--note" data-ch="note">
+            <div class="channel-card__head">
+              <span class="channel-code channel-code--volt">CH.03 // NOTE</span>
+              <span class="channel-tag">PdM連載</span>
+            </div>
+
+            <h3 class="channel-card__title">note（PdMの思考・手法の連載）</h3>
+            <p class="channel-card__desc">
+              プロダクトマネジメントの思考・手法を継続的に言語化している連載拠点。書籍2冊の読み分けガイド記事もここに置かれている。
+            </p>
+
+            <div class="note-links">
+              <a href="https://note.com/nariyuki_pdm" target="_blank" rel="noopener noreferrer" class="btn btn--volt btn--full">
+                <span>note の連載を読む ↗</span>
+              </a>
+              <a href="https://note.com/nariyuki_pdm/n/n433c75a4693d" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--full">
+                <span>書籍の読み分けガイド記事へ ↗</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- CH 04: X -->
+          <article class="channel-card channel-card--x" data-ch="x">
+            <div class="channel-card__head">
+              <span class="channel-code channel-code--white">CH.04 // X</span>
+              <span class="live-dot-label"><span class="live-dot" aria-hidden="true"></span>SIGNAL</span>
+            </div>
+
+            <div class="x-layout">
+              <div>
+                <h3 class="channel-card__title">X (@nariyuki_PdM)</h3>
+                <p class="channel-card__desc">
+                  日々の気づき、新作や記事の更新、ナリユキPdMの現在地をいちばん近い距離で追えるリアルタイムの観測点。
+                </p>
+              </div>
+              <div class="radar-mini" aria-hidden="true">
+                <span class="radar-ring radar-ring--1"></span>
+                <span class="radar-ring radar-ring--2"></span>
+                <span class="radar-core">X</span>
+              </div>
+            </div>
+
+            <a href="https://x.com/nariyuki_PdM" target="_blank" rel="noopener noreferrer" class="btn btn--white btn--full">
+              <span>X (@nariyuki_PdM) を開く ↗</span>
+            </a>
+          </article>
+        </div>
+      </div>
+
+      <!-- Cliffhanger Bridge 04 -> 05 -->
+      <div class="bridge bridge--graphite-to-obsidian">
+        <div class="container bridge__inner">
+          <div class="bridge__thread bridge__thread--vermilion" aria-hidden="true"></div>
+          <div class="bridge__content">
+            <span class="bridge__tag bridge__tag--vermilion">FINAL DISPATCH // 04 → 05</span>
+            <p class="bridge__text">
+              「証拠はすべて出揃った。最初の問い——<strong>“なぜ16年キャリアの現役B2B PdMが、どんぐりカウンターを作ったのか”</strong>——その最終結論を、あなた自身の手で開封してくれ。」
+            </p>
+          </div>
+          <a href="#act-05" class="bridge__jump bridge__jump--vermilion" aria-label="ACT 05 へ進む">FINAL ACT ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT 05 // FINAL DISPATCH: VINO'S VERDICT (OBSIDIAN -> VOLT UNSEAL)
+    ========================================================== -->
+    <section class="act act--05" id="act-05" data-act="05" data-vino="最終地点。封印を破れば、すべての点が1本の線で繋がる。">
+      <div class="container">
+        <header class="act-header act-header--dark act-header--center">
+          <p class="mono-tag mono-tag--vermilion">ACT 05 // CLASSIFIED CONCLUSION</p>
+          <h2 class="act-header__title">秘書ヴィノの最終報告</h2>
+        </header>
+
+        <!-- Investigation Progress Checklist -->
+        <div class="telemetry-panel" aria-label="あなたの調査進捗">
+          <div class="telemetry-panel__head">
+            <span class="mono-tag mono-tag--volt">YOUR INVESTIGATION LOG</span>
+            <span class="telemetry-panel__score" id="finalScoreText">解読済み 0 / 6</span>
+          </div>
+          <div class="telemetry-chips" id="telemetryChips">
+            <a href="#specimen-career" class="t-chip" data-chip="career">01 16年の軌跡</a>
+            <a href="#specimen-acorn" class="t-chip" data-chip="acorn">02 どんぐり</a>
+            <a href="#specimen-tokei" class="t-chip" data-chip="tokei">03 Tokei</a>
+            <a href="#specimen-yorukoe" class="t-chip" data-chip="yorukoe">04 よるこえ</a>
+            <a href="#specimen-books" class="t-chip" data-chip="books">05 二冊の書</a>
+            <a href="#specimen-lab" class="t-chip" data-chip="lab">06 4つの発信</a>
+          </div>
+        </div>
+
+        <!-- UNSEALABLE REPORT VAULT -->
+        <div class="vault" id="finalVault">
+          <!-- Sealed Cover -->
+          <div class="vault__sealed" id="vaultSealed">
+            <div class="hazard-tape" aria-hidden="true">
+              <span>CONFIDENTIAL // SHIKUMI VERDICT // DO NOT SKIP //</span>
+              <span>CONFIDENTIAL // SHIKUMI VERDICT // DO NOT SKIP //</span>
+            </div>
+            <div class="vault__sealed-body">
+              <p class="mono-tag mono-tag--vermilion">SEALED REPORT // CASE NR-16</p>
+              <h3 class="vault__sealed-title">矛盾の答えは、この封印の中にある。</h3>
+              <p class="vault__sealed-sub">
+                解読数にかかわらず今すぐ開封できます（3つ以上解読していると、ヴィノの裏メモが追加で解放されます）。
+              </p>
+              <button type="button" class="unseal-btn" id="unsealBtn">
+                <span class="unseal-btn__ring" aria-hidden="true"></span>
+                <span>封印を破って最終報告を読む // UNSEAL</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Unsealed Content -->
+          <div class="vault__opened" id="vaultOpened" hidden>
+            <div class="vault__banner">
+              <span class="vault__banner-tag">UNSEALED // VERDICT CONFIRMED</span>
+              <span class="vault__banner-badge" id="decoderRankBadge">FIELD OBSERVER</span>
+            </div>
+
+            <div class="vault__verdict">
+              <p class="mono-tag mono-tag--ink">ANSWER TO THE PARADOX</p>
+              <h3 class="vault__verdict-title">
+                相手が「数百万規模のB2B」でも、「目の前の子どもひとり」でも——<br>
+                やることは同じ。“動きたくなる仕組み”を設計することだった。
+              </h3>
+              <p class="vault__verdict-body">
+                セキュリティやスマートグラス・VRのR&amp;D商品化、約2万ユーザー基盤と海外発表、シリコンバレー駐在での顧客PoC、海外2リージョンへのゼロトラスト基盤展開、そして数百万規模B2Bの現役PdMとしての眼差し——16年間「調査→プロトタイプ→PoC→商品化」で課題に構造を与えてきたその手つき。
+                それが公園のどんぐりへ向かえば<strong>「どんぐりカウンター」</strong>になり、子どもの見えない残り時間へ向かえば<strong>「Tokei」</strong>になり、夜へ向かえば<strong>「よるこえ」</strong>になり、物語へ向かえば<strong>『魔王軍のスパイ』</strong>と<strong>『子育ては最強のプロダクトマネジメントである』</strong>になり、動画や記事へ向かえば<strong>「仕組み研究所」「note」「Zenn」</strong>になる。
+              </p>
+              <blockquote class="vault__vino-quote">
+                「……報告書を書き終えて気づいた。変わった経歴の人間を調べていたはずが、私自身が彼のプロダクト・ビジョンにすっかり毒されている。次は、あなたの番だ。」 — <strong>秘書ヴィノ</strong>
+              </blockquote>
+            </div>
+
+            <!-- Adaptive Next-Step Recommender -->
+            <div class="recommend-box" id="recommendBox">
+              <div class="recommend-box__head">
+                <span class="mono-tag mono-tag--volt">ADAPTIVE NEXT DOOR // あなたの探索傾向から</span>
+                <h4 class="recommend-box__title" id="recommendTitle">今のあなたにおすすめの「最初の扉」</h4>
+              </div>
+              <p class="recommend-box__reason" id="recommendReason"></p>
+              <div class="recommend-box__links" id="recommendLinks"></div>
+            </div>
+
+            <!-- Bonus Postscript (Unlocked at 3+ decoded) -->
+            <div class="bonus-box" id="bonusBox">
+              <div class="bonus-box__locked" id="bonusLocked">
+                <span class="mono-tag mono-tag--vermilion">LOCKED APPENDIX // ヴィノの裏メモ</span>
+                <p id="bonusLockedText">上の展示デモを合計3つ以上触って解読すると、ここにヴィノの隠し追記が出現します。</p>
+              </div>
+              <div class="bonus-box__unlocked" id="bonusUnlocked" hidden>
+                <span class="mono-tag mono-tag--volt" id="bonusUnlockedTag">UNLOCKED APPENDIX // ヴィノの裏メモ</span>
+                <p class="bonus-box__text" id="bonusUnlockedText"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPLETE VERIFIED DIRECTORY (ALL 11 REAL LINKS) -->
+        <section class="directory" aria-label="ナリユキPdM 実在成果物・公式リンク全11件">
+          <div class="directory__head">
+            <span class="mono-tag mono-tag--volt">COMPLETE ARCHIVE // VERIFIED 11 LINKS</span>
+            <h3 class="directory__title">すべての扉（実在成果物＆発信一覧）</h3>
+          </div>
+
+          <div class="directory__grid">
+            <div class="dir-col">
+              <h4 class="dir-col__title">01 // APPS &amp; SUPPORT</h4>
+              <ul class="dir-list">
+                <li>
+                  <a href="https://apps.apple.com/app/id6815100082" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">どんぐりカウンター / Acorn Counter</span>
+                    <span class="dir-list__meta">App Store ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://apps.apple.com/app/id6830031017" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">Tokei</span>
+                    <span class="dir-list__meta">App Store ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://apps.apple.com/app/id6831210380" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">よるこえ</span>
+                    <span class="dir-list__meta">App Store ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://nariyukipdm.github.io/donguri-counter-support/" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">アプリ共通サポートサイト</span>
+                    <span class="dir-list__meta">Support ↗</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="dir-col">
+              <h4 class="dir-col__title">02 // BOOKS &amp; GUIDE</h4>
+              <ul class="dir-list">
+                <li>
+                  <a href="https://www.amazon.co.jp/dp/B0GDVMLB5Z" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">魔王軍のスパイですが、転生PdMのプロダクト・ビジョンに毒されて、人類を救うプロダクトをリリースしそうです</span>
+                    <span class="dir-list__meta">Kindle ¥800 / Unlimited ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.amazon.co.jp/dp/B0H8HYLT79" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">子育ては最強のプロダクトマネジメントである</span>
+                    <span class="dir-list__meta">Kindle ¥800 / Unlimited ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://note.com/nariyuki_pdm/n/n433c75a4693d" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">書籍の読み分けガイド記事</span>
+                    <span class="dir-list__meta">note ↗</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="dir-col">
+              <h4 class="dir-col__title">03 // MEDIA &amp; SOCIAL</h4>
+              <ul class="dir-list">
+                <li>
+                  <a href="https://note.com/nariyuki_pdm" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">note（PdMの思考・手法の連載）</span>
+                    <span class="dir-list__meta">note ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://zenn.dev/nariyuki_pdm" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">Zenn（技術・AI実践、第4弾まで公開）</span>
+                    <span class="dir-list__meta">Zenn ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.youtube.com/@shikumi_kenkyujo-t2e" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">YouTube「仕組み研究所」</span>
+                    <span class="dir-list__meta">YouTube ↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://x.com/nariyuki_PdM" target="_blank" rel="noopener noreferrer">
+                    <span class="dir-list__name">X (@nariyuki_PdM)</span>
+                    <span class="dir-list__meta">X ↗</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="footer__brand">SHIKUMI FILE // ナリユキPdM 仕組み解剖図鑑</p>
+      <div class="footer__actions">
+        <a href="#act-01" class="footer__top">BACK TO ACT 01 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
