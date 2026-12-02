@@ -934,11 +934,31 @@ a:hover {
   gap: 6px;
 }
 
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .article-source,
 .article-date {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--ink-muted);
+}
+
+.article-tag {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 .article-title {

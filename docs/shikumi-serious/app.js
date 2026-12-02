@@ -29,28 +29,28 @@ const SCREENSHOT_GROUPS = Object.freeze({
   donguri: {
     title: "どんぐりカウンター",
     items: [
-      { src: "assets/shots/donguri-1.jpg", alt: "どんぐりカウンター App Store スクリーンショット 1" },
-      { src: "assets/shots/donguri-2.jpg", alt: "どんぐりカウンター App Store スクリーンショット 2" },
-      { src: "assets/shots/donguri-3.jpg", alt: "どんぐりカウンター App Store スクリーンショット 3" },
-      { src: "assets/shots/donguri-4.jpg", alt: "どんぐりカウンター App Store スクリーンショット 4" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a5/73/a4/a573a45a-2e3a-a57a-9f96-4981662f4341/panel1.png/392x696bb.jpg", alt: "どんぐりカウンター App Store スクリーンショット 1" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b6/d6/e8/b6d6e89e-9fe8-a171-1518-bf37de4322c4/panel2.png/392x696bb.jpg", alt: "どんぐりカウンター App Store スクリーンショット 2" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1f/12/84/1f1284bc-98e1-de5b-8f74-c92e28bb4aa9/panel3.png/392x696bb.jpg", alt: "どんぐりカウンター App Store スクリーンショット 3" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f4/89/23/f489238f-6a71-3cb2-7333-fd36ce89432c/panel4.png/392x696bb.jpg", alt: "どんぐりカウンター App Store スクリーンショット 4" },
     ],
   },
   tokei: {
     title: "子供にご飯を食べさせるための時計",
     items: [
-      { src: "assets/shots/tokei-1.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 1" },
-      { src: "assets/shots/tokei-2.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 2" },
-      { src: "assets/shots/tokei-3.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 3" },
-      { src: "assets/shots/tokei-4.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 4" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/23/26/e0/2326e0e2-ea5b-b953-7d4a-b79aaacba600/panel-01.png/576x768bb.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 1" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/3c/14/7b/3c147b44-9696-f11e-77bc-4b81bf59ce04/panel-02.png/576x768bb.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 2" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ac/20/cd/ac20cdcd-5b39-deb5-e983-70a485dd7dcc/panel-03.png/576x768bb.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 3" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b8/9c/0c/b89c0cf4-3160-532b-a934-999ee704fef7/panel-04.png/576x768bb.jpg", alt: "子供にご飯を食べさせるための時計 App Store スクリーンショット 4" },
     ],
   },
   yorukoe: {
     title: "よるこえ",
     items: [
-      { src: "assets/shots/yorukoe-1.jpg", alt: "よるこえ App Store スクリーンショット 1" },
-      { src: "assets/shots/yorukoe-2.jpg", alt: "よるこえ App Store スクリーンショット 2" },
-      { src: "assets/shots/yorukoe-3.jpg", alt: "よるこえ App Store スクリーンショット 3" },
-      { src: "assets/shots/yorukoe-4.jpg", alt: "よるこえ App Store スクリーンショット 4" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e3/d5/52/e3d5523b-4238-ac21-6c4e-fd24a8f5f62a/panel-01.png/392x696bb.jpg", alt: "よるこえ App Store スクリーンショット 1" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/66/ed/1e/66ed1ef4-47dd-1bc7-e2a8-24ae215d1e53/panel-02.png/392x696bb.jpg", alt: "よるこえ App Store スクリーンショット 2" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/01/02/a7/0102a712-9f98-f7c8-a8b5-832b7fc7fb20/panel-03.png/392x696bb.jpg", alt: "よるこえ App Store スクリーンショット 3" },
+      { src: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e2/87/47/e28747e8-5fd8-ef88-b475-602dd1347356/panel-04.png/392x696bb.jpg", alt: "よるこえ App Store スクリーンショット 4" },
     ],
   },
 });

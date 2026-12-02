@@ -170,6 +170,303 @@
     });
   }
 
+  // 3D. Sound Deck — 4 AI Composition Studies (zero autoplay, strictly 1 track at a time)
+  function initSoundDeck() {
+    const deck = document.getElementById('soundDeck');
+    if (!deck) return;
+
+    const trackEls = Array.from(deck.querySelectorAll('.sound-track'));
+    const tracks = trackEls
+      .map((el, idx) => ({
+        idx,
+        el,
+        title: el.dataset.trackTitle || `Track 0${idx + 1}`,
+        btn: el.querySelector('.sound-track__btn'),
+        durEl: el.querySelector('.sound-track__dur'),
+        fillEl: el.querySelector('.sound-track__progress-fill'),
+        audio: el.querySelector('.sound-track__audio'),
+      }))
+      .filter((t) => t.audio && t.btn);
+
+    if (!tracks.length) return;
+
+    document.documentElement.classList.add('js-audio');
+
+    const stateText = document.getElementById('soundStateText');
+    const activeIdxEl = document.getElementById('soundActiveIdx');
+    const activeTitleEl = document.getElementById('soundActiveTitle');
+    const seekEl = document.getElementById('soundSeek');
+    const curTimeEl = document.getElementById('soundCurrentTime');
+    const durTimeEl = document.getElementById('soundDuration');
+    const mainPlayBtn = document.getElementById('soundMainPlayBtn');
+    const mainPlayLabel = document.getElementById('soundMainPlayLabel');
+    const prevBtn = document.getElementById('soundPrevBtn');
+    const nextBtn = document.getElementById('soundNextBtn');
+
+    let selectedIdx = 0;
+    let isScrubbing = false;
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getTrackDuration(track) {
+      return Number.isFinite(track.audio.duration) && track.audio.duration > 0
+        ? track.audio.duration
+        : 60;
+    }
+
+    function stopOtherTracks(exceptIdx) {
+      tracks.forEach((t) => {
+        if (t.idx === exceptIdx) return;
+        if (!t.audio.paused) {
+          t.audio.pause();
+        }
+        if (t.audio.currentTime !== 0) {
+          t.audio.currentTime = 0;
+        }
+        if (t.fillEl) {
+          t.fillEl.style.transform = 'scaleX(0)';
+        }
+      });
+    }
+
+    function syncUI() {
+      const active = tracks[selectedIdx];
+      const playing = !active.audio.paused && !active.audio.ended;
+      const dur = getTrackDuration(active);
+      const cur = active.audio.currentTime || 0;
+      const ratio = clamp01(dur > 0 ? cur / dur : 0);
+
+      deck.classList.toggle('is-playing', playing);
+
+      if (stateText) {
+        stateText.textContent = playing ? 'PLAYING' : cur > 0 ? 'PAUSED' : 'STANDBY';
+      }
+      if (activeIdxEl) {
+        activeIdxEl.textContent = `TRACK 0${selectedIdx + 1} / 0${tracks.length}`;
+      }
+      if (activeTitleEl) {
+        activeTitleEl.textContent = active.title;
+      }
+      if (curTimeEl) {
+        curTimeEl.textContent = formatTime(cur);
+      }
+      if (durTimeEl) {
+        durTimeEl.textContent = formatTime(dur);
+      }
+      if (seekEl && !isScrubbing) {
+        const pct = (ratio * 100).toFixed(2);
+        seekEl.value = String(Math.round(ratio * 1000));
+        seekEl.style.setProperty('--seek-pct', `${pct}%`);
+      }
+      if (mainPlayBtn) {
+        mainPlayBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        mainPlayBtn.setAttribute(
+          'aria-label',
+          playing ? `${active.title} を一時停止` : `${active.title} を再生`
+        );
+      }
+      if (mainPlayLabel) {
+        mainPlayLabel.textContent = playing ? '一時停止' : '再生';
+      }
+
+      tracks.forEach((t) => {
+        const isSel = t.idx === selectedIdx;
+        const isRowPlaying = isSel && playing;
+        t.el.classList.toggle('is-selected', isSel);
+        t.el.classList.toggle('is-playing', isRowPlaying);
+        t.btn.setAttribute('aria-pressed', isRowPlaying ? 'true' : 'false');
+        t.btn.setAttribute(
+          'aria-label',
+          isRowPlaying
+            ? `0${t.idx + 1} ${t.title} を一時停止`
+            : `0${t.idx + 1} ${t.title} を再生`
+        );
+        if (t.fillEl) {
+          t.fillEl.style.transform = `scaleX(${isSel ? ratio.toFixed(4) : '0'})`;
+        }
+      });
+    }
+
+    function playTrack(idx) {
+      const target = tracks[idx];
+      if (!target) return;
+      selectedIdx = idx;
+      stopOtherTracks(idx);
+      const playPromise = target.audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          syncUI();
+        });
+      }
+      syncUI();
+    }
+
+    function toggleTrack(idx) {
+      const target = tracks[idx];
+      if (!target) return;
+      if (idx === selectedIdx && !target.audio.paused) {
+        target.audio.pause();
+        syncUI();
+      } else {
+        playTrack(idx);
+      }
+    }
+
+    function stepTrack(delta) {
+      const wasPlaying = !tracks[selectedIdx].audio.paused;
+      const nextIdx = (selectedIdx + delta + tracks.length) % tracks.length;
+      stopOtherTracks(nextIdx);
+      selectedIdx = nextIdx;
+      if (wasPlaying) {
+        playTrack(nextIdx);
+      } else {
+        tracks[nextIdx].audio.currentTime = 0;
+        syncUI();
+      }
+    }
+
+    tracks.forEach((t) => {
+      t.btn.addEventListener('click', () => toggleTrack(t.idx));
+
+      // Safety net: guarantee single-track playback even if audio is triggered externally
+      t.audio.addEventListener('play', () => {
+        selectedIdx = t.idx;
+        stopOtherTracks(t.idx);
+        syncUI();
+      });
+
+      t.audio.addEventListener('pause', () => {
+        if (t.idx === selectedIdx) syncUI();
+      });
+
+      t.audio.addEventListener('timeupdate', () => {
+        if (t.idx === selectedIdx) syncUI();
+      });
+
+      t.audio.addEventListener('loadedmetadata', () => {
+        if (t.durEl && Number.isFinite(t.audio.duration)) {
+          t.durEl.textContent = formatTime(t.audio.duration);
+        }
+        if (t.idx === selectedIdx) syncUI();
+      });
+
+      t.audio.addEventListener('ended', () => {
+        t.audio.currentTime = 0;
+        if (t.idx === selectedIdx) syncUI();
+      });
+    });
+
+    if (mainPlayBtn) {
+      mainPlayBtn.addEventListener('click', () => toggleTrack(selectedIdx));
+    }
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => stepTrack(-1));
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => stepTrack(1));
+    }
+
+    if (seekEl) {
+      seekEl.addEventListener('pointerdown', () => {
+        isScrubbing = true;
+      });
+      seekEl.addEventListener('pointerup', () => {
+        isScrubbing = false;
+      });
+      seekEl.addEventListener('input', () => {
+        const active = tracks[selectedIdx];
+        const ratio = clamp01(Number(seekEl.value) / 1000);
+        const dur = getTrackDuration(active);
+        seekEl.style.setProperty('--seek-pct', `${(ratio * 100).toFixed(2)}%`);
+        if (curTimeEl) curTimeEl.textContent = formatTime(ratio * dur);
+        if (Number.isFinite(active.audio.duration) && active.audio.duration > 0) {
+          active.audio.currentTime = ratio * active.audio.duration;
+        }
+      });
+      seekEl.addEventListener('change', () => {
+        isScrubbing = false;
+        syncUI();
+      });
+    }
+
+    syncUI();
+  }
+
+  // 3E. Shikumi Lab 43-Thumbnail Archive Filter
+  function initLabArchiveFilter() {
+    const archive = document.getElementById('labArchive');
+    if (!archive) return;
+
+    const filterBtns = Array.from(archive.querySelectorAll('[data-lab-filter]'));
+    const pubGroup = archive.querySelector('[data-lab-group="published"]');
+    const upcGroup = archive.querySelector('[data-lab-group="upcoming"]');
+    if (!filterBtns.length) return;
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.labFilter || 'all';
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (pubGroup) {
+          pubGroup.classList.toggle('is-hidden', mode === 'upcoming');
+        }
+        if (upcGroup) {
+          upcGroup.classList.toggle('is-hidden', mode === 'published');
+        }
+        requestTick();
+      });
+    });
+  }
+
+  // 3F. Note Eyecatch 66-Plate Art Wall Curatorial Readout
+  function initNoteWall() {
+    const grid = document.getElementById('noteWallGrid');
+    const idxEl = document.getElementById('noteWallIndex');
+    const readoutEl = document.getElementById('noteWallReadout');
+    if (!grid || !idxEl || !readoutEl) return;
+
+    const defaultIdx = idxEl.textContent || 'PLATES 01 — 66';
+    const defaultReadout = readoutEl.textContent || '';
+
+    function showTileInfo(tile) {
+      if (!tile) return;
+      const num = tile.dataset.plateNum || '';
+      const title = tile.dataset.plateTitle || '';
+      if (num) idxEl.textContent = `PLATE ${num} / 66`;
+      if (title) readoutEl.textContent = title;
+    }
+
+    function resetInfo() {
+      idxEl.textContent = defaultIdx;
+      readoutEl.textContent = defaultReadout;
+    }
+
+    grid.addEventListener('mouseover', (e) => {
+      const tile = e.target.closest('.note-wall__tile');
+      if (tile) showTileInfo(tile);
+    });
+
+    grid.addEventListener('focusin', (e) => {
+      const tile = e.target.closest('.note-wall__tile');
+      if (tile) showTileInfo(tile);
+    });
+
+    grid.addEventListener('mouseleave', resetInfo);
+    grid.addEventListener('focusout', (e) => {
+      if (!grid.contains(e.relatedTarget)) resetInfo();
+    });
+  }
+
   /* ========================================================================
      4. Scroll Choreography Engine (single coalesced rAF loop)
      ======================================================================== */
@@ -515,6 +812,9 @@
     initAppGalleries();
     initBookCoverToggle();
     initLightbox();
+    initSoundDeck();
+    initLabArchiveFilter();
+    initNoteWall();
     initAppTabClicks();
     initReveals();
 
