@@ -1299,15 +1299,15 @@
             </div>
 
             <!-- =====================================================
-                 EXPANSION B: 43 VIDEO THUMBNAIL GALLERY
+                 EXPANSION B: 43 VIDEO THUMBNAIL FILMSTRIP GALLERY
             ====================================================== -->
             <div class="yt-archive" id="yt-thumb-gallery" aria-labelledby="ytArchiveTitle">
               <div class="yt-archive__head">
                 <div class="yt-archive__intro">
-                  <span class="mono-tag mono-tag--volt">THUMBNAIL ARCHIVE // 43 SHORTS SPECIMENS</span>
+                  <span class="mono-tag mono-tag--volt">FILMSTRIP ARCHIVE // 43 SHORTS SPECIMENS</span>
                   <h4 class="yt-archive__title" id="ytArchiveTitle">動画サムネイル・ギャラリー（全43点）</h4>
                   <p class="yt-archive__desc">
-                    公開済み5本はYouTube Shortsへ直接リンク。その他38本は公開予定・制作済みのストック（リンクなし／タップでサムネイル拡大）。
+                    公開済み5本を先頭に配置（▶ Shortsリンク）。他38本はストック（タップで拡大／ドラッグ・ホイール横送り）。
                   </p>
                 </div>
 
@@ -1318,20 +1318,14 @@
                 </div>
               </div>
 
-              <div class="yt-archive__group" id="ytPublishedGroup">
-                <div class="yt-archive__subhead">
-                  <span class="mono-tag mono-tag--cyan">PUBLISHED // 公開済み5本（YouTube Shorts リンク）</span>
-                  <span class="yt-archive__count">05 VIDEOS</span>
+              <div class="yt-filmstrip" id="ytFilmstrip" data-can-left="false" data-can-right="true">
+                <div class="yt-filmstrip__rail" id="ytFilmstripRail" tabindex="0" role="region" aria-label="仕組み研究所 動画サムネイル フィルムストリップ（横スクロール可能）">
+                  <div class="yt-filmstrip__track" id="ytFilmstripTrack"></div>
                 </div>
-                <div class="yt-published-grid" id="ytPublishedGrid"></div>
-              </div>
-
-              <div class="yt-archive__group" id="ytStockGroup">
-                <div class="yt-archive__subhead">
-                  <span class="mono-tag mono-tag--volt">UPCOMING &amp; PRODUCED // 公開予定・制作済み 38本（リンクなし）</span>
-                  <span class="yt-archive__count">38 THUMBNAILS</span>
-                </div>
-                <div class="yt-stock-grid" id="ytStockGrid"></div>
+                <div class="yt-filmstrip__fade yt-filmstrip__fade--left" aria-hidden="true"></div>
+                <div class="yt-filmstrip__fade yt-filmstrip__fade--right" aria-hidden="true"></div>
+                <button type="button" class="yt-filmstrip__nav yt-filmstrip__nav--prev" id="ytFilmPrev" aria-label="フィルムを左へ送る" hidden>‹</button>
+                <button type="button" class="yt-filmstrip__nav yt-filmstrip__nav--next" id="ytFilmNext" aria-label="フィルムを右へ送る">›</button>
               </div>
             </div>
           </article>
@@ -1525,30 +1519,34 @@
             </div>
 
             <!-- =====================================================
-                 EXPANSION A: 66 NOTE EYECATCH ART WALL
+                 EXPANSION A: 66 NOTE EYECATCH COVER RIVER (2-LANE MARQUEE)
             ====================================================== -->
             <div class="note-wall-exhibit" id="note-art-wall" aria-labelledby="noteWallTitle">
               <div class="note-wall__head">
                 <div class="note-wall__intro">
-                  <span class="mono-tag mono-tag--volt">EYECATCH ART WALL // 66 CREATIVES</span>
+                  <span class="mono-tag mono-tag--volt">COVER RIVER // 66 EYECATCH PLATES</span>
                   <h4 class="note-wall__title" id="noteWallTitle">note アイキャッチ作品壁（全66点）</h4>
                   <p class="note-wall__desc">
-                    記事数 <span data-stat="note-articles">80</span> の連載から、66点のアイキャッチをひとつの展示壁に陳列。各タイルから該当記事へ移動できます。
+                    記事数 <span data-stat="note-articles">80</span> の連載から66点を2段の「表紙の川」で展示。ホバーで停止しタイトル表示、クリックで記事へ。
                   </p>
                 </div>
 
-                <div class="archive-filters" role="group" aria-label="アイキャッチ表示モード切替">
-                  <button type="button" class="archive-filter-btn is-active" data-note-view="mosaic" aria-pressed="true">アート壁（66点一望）</button>
-                  <button type="button" class="archive-filter-btn" data-note-view="titled" aria-pressed="false">タイトル付きカード</button>
+                <div class="note-river__tools">
+                  <span class="note-river__legend" aria-hidden="true">#01–33 ◀ ／ ▶ #34–66</span>
+                  <button type="button" class="archive-filter-btn note-river__toggle" id="noteRiverToggle" aria-pressed="false">❚❚ 手動スクロール</button>
                 </div>
               </div>
 
-              <div class="note-wall__ticker" aria-live="polite">
-                <span class="note-wall__ticker-code" id="noteWallIndex">WALL // 66</span>
-                <p class="note-wall__ticker-title" id="noteWallPreview">タイルにカーソルを合わせると記事タイトルを表示。各タイルをクリックすると該当のnote記事が開きます。</p>
+              <div class="note-wall__ticker" id="noteWallTicker" aria-live="polite">
+                <span class="note-wall__ticker-code" id="noteWallIndex">RIVER // 66</span>
+                <p class="note-wall__ticker-title" id="noteWallPreview">タイルに合わせると停止して記事タイトルを表示。クリック／タップで該当のnote記事が開きます。</p>
               </div>
 
-              <div class="note-wall-grid" id="noteWallGrid" aria-label="note 全66記事アイキャッチギャラリー"></div>
+              <div class="note-river" id="noteRiver" aria-label="note 全66記事アイキャッチ カバーリバー">
+                <div class="note-river__lane note-river__lane--top" id="noteRiverLaneTop" data-river-lane="top" aria-label="上段カバーリバー（#01〜#33）"></div>
+                <div class="note-river__divider" aria-hidden="true"></div>
+                <div class="note-river__lane note-river__lane--bottom" id="noteRiverLaneBottom" data-river-lane="bottom" aria-label="下段カバーリバー（#34〜#66）"></div>
+              </div>
             </div>
 
             <div class="note-links">
@@ -1660,7 +1658,7 @@
             </div>
 
             <div class="music-grid" id="musicGrid">
-              <div class="music-track" data-track-id="first-light-hymn" data-track-title="First Light Hymn" data-track-src="assets/music/first-light-hymn.mp3">
+              <div class="music-track" data-track-id="first-light-hymn" data-track-title="First Light Hymn" data-track-src="https://muse.ai/files/1432917509896925/1691267849367374/9pocm67jkmagpz8ao55cneax/first-light-hymn.mp3">
                 <div class="music-track__head">
                   <button type="button" class="music-play-btn" aria-pressed="false" aria-label="First Light Hymn を再生">
                     <span class="music-play-btn__icon" aria-hidden="true">▶</span>
@@ -1678,10 +1676,10 @@
                     <span class="music-time-dur">01:00</span>
                   </div>
                 </div>
-                <audio preload="metadata" src="assets/music/first-light-hymn.mp3"></audio>
+                <audio preload="metadata" src="https://muse.ai/files/1432917509896925/1691267849367374/9pocm67jkmagpz8ao55cneax/first-light-hymn.mp3"></audio>
               </div>
 
-              <div class="music-track" data-track-id="stillness-in-kyoto" data-track-title="Stillness in Kyoto" data-track-src="assets/music/stillness-in-kyoto.mp3">
+              <div class="music-track" data-track-id="stillness-in-kyoto" data-track-title="Stillness in Kyoto" data-track-src="https://muse.ai/files/1432917509896925/1440148748282594/o5pgnpgkx1eqeo3guarphl43/stillness-in-kyoto.mp3">
                 <div class="music-track__head">
                   <button type="button" class="music-play-btn" aria-pressed="false" aria-label="Stillness in Kyoto を再生">
                     <span class="music-play-btn__icon" aria-hidden="true">▶</span>
@@ -1699,10 +1697,10 @@
                     <span class="music-time-dur">01:00</span>
                   </div>
                 </div>
-                <audio preload="metadata" src="assets/music/stillness-in-kyoto.mp3"></audio>
+                <audio preload="metadata" src="https://muse.ai/files/1432917509896925/1440148748282594/o5pgnpgkx1eqeo3guarphl43/stillness-in-kyoto.mp3"></audio>
               </div>
 
-              <div class="music-track" data-track-id="faded-paper-lanterns" data-track-title="Faded Paper Lanterns" data-track-src="assets/music/faded-paper-lanterns.mp3">
+              <div class="music-track" data-track-id="faded-paper-lanterns" data-track-title="Faded Paper Lanterns" data-track-src="https://muse.ai/files/1432917509896925/2576762772833576/z5koi74widfdj6foshca6cwj/faded-paper-lanterns.mp3">
                 <div class="music-track__head">
                   <button type="button" class="music-play-btn" aria-pressed="false" aria-label="Faded Paper Lanterns を再生">
                     <span class="music-play-btn__icon" aria-hidden="true">▶</span>
@@ -1720,10 +1718,10 @@
                     <span class="music-time-dur">01:00</span>
                   </div>
                 </div>
-                <audio preload="metadata" src="assets/music/faded-paper-lanterns.mp3"></audio>
+                <audio preload="metadata" src="https://muse.ai/files/1432917509896925/2576762772833576/z5koi74widfdj6foshca6cwj/faded-paper-lanterns.mp3"></audio>
               </div>
 
-              <div class="music-track" data-track-id="tiger-beat-rush" data-track-title="Tiger Beat Rush" data-track-src="assets/music/tiger-beat-rush.mp3">
+              <div class="music-track" data-track-id="tiger-beat-rush" data-track-title="Tiger Beat Rush" data-track-src="https://muse.ai/files/1432917509896925/1164655139385694/gp13iswbzr7dq1omnodq5leg/tiger-beat-rush.mp3">
                 <div class="music-track__head">
                   <button type="button" class="music-play-btn" aria-pressed="false" aria-label="Tiger Beat Rush を再生">
                     <span class="music-play-btn__icon" aria-hidden="true">▶</span>
@@ -1741,7 +1739,7 @@
                     <span class="music-time-dur">01:00</span>
                   </div>
                 </div>
-                <audio preload="metadata" src="assets/music/tiger-beat-rush.mp3"></audio>
+                <audio preload="metadata" src="https://muse.ai/files/1432917509896925/1164655139385694/gp13iswbzr7dq1omnodq5leg/tiger-beat-rush.mp3"></audio>
               </div>
             </div>
 
